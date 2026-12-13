@@ -210,8 +210,11 @@ h1 span {
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
 }
-button.plate:hover {
+button.plate:hover:not([aria-pressed='true']) {
   background: white;
+}
+#sound[aria-pressed='true']:hover {
+  background:#44403c;
 }
 .tool-group {
   display: flex;

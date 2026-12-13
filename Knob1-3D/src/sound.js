@@ -47,7 +47,11 @@ export function strike(key) {
     last = slot;
     const pair = { slot, start: context.currentTime, speed: 0.982 + Math.random() * 0.036 };
     play(pair, 0);
-    return () => play(pair, 1);
+    return () => {
+      // Some mobile browsers grant audio playback only on touch release.
+      if (enabled && context.state === 'suspended') context.resume().catch(() => {});
+      play(pair, 1);
+    };
   } catch {
     // Sound is optional. The model still works with audio restricted.
     return undefined;

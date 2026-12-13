@@ -111,6 +111,12 @@ async function desktop() {
   await page.mouse.click(756,469);
   assert.equal(await page.evaluate(()=>window.edges.length),2);
   await page.locator('#sound').click();
+  await page.locator('#sound').hover();
+  await page.waitForTimeout(200);
+  assert.ok(await page.locator('#sound').evaluate((node) => {
+    const style = getComputedStyle(node);
+    return style.backgroundColor !== style.color && style.backgroundColor !== 'rgb(255, 255, 255)';
+  }), 'active speaker remains visible on hover');
   await page.mouse.click(756,469);
   assert.equal(await page.evaluate(()=>window.edges.length),6);
   await installation(page,'Install');
