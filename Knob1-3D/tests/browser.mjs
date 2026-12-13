@@ -77,10 +77,33 @@ const inspect = async (page, x, y, expectation) => {
 };
 const left = [242, 610],
   right = [1032, 610];
+async function projectLinks(page) {
+  const nav = page.getByRole('navigation', { name: 'Project links' });
+  for (const [label, url] of [
+    ['Work Louder', 'https://www.worklouder.cc/knob1'],
+    ['bb', 'https://getbb.app/'],
+    ['BetterTouchTool', 'https://folivora.ai/'],
+    ['GitHub', 'https://github.com/trieloff/knob1-layers'],
+  ]) {
+    const link = nav.getByRole('link', { name: label, exact: true });
+    assert.equal(await link.getAttribute('href'), url);
+    assert.equal(await link.getAttribute('target'), '_blank');
+    assert.equal(await link.getAttribute('rel'), 'noopener');
+    await link.click({ trial: true });
+    assert.ok(await link.evaluate((a) => {
+      const r = a.getBoundingClientRect();
+      return [...document.querySelectorAll('.actions button')].every((btn) => {
+        const b = btn.getBoundingClientRect();
+        return !b.width || r.right <= b.left || r.left >= b.right || r.bottom <= b.top || r.top >= b.bottom;
+      });
+    }), label + ' must clear the viewer controls');
+  }
+}
 async function installation(page, screenshot) {
   await page.locator('#install').click();
   await page.locator('#install-guide').waitFor({state:'visible'});
   assert.equal(await page.locator('#install-title').innerText(), 'Install Layers');
+  assert.equal(await page.locator('#install-guide a[href$="/bb-plugin-knobstatus"]').count(), 1);
   await snap(page, screenshot);
   const [download] = await Promise.all([
     page.waitForEvent('download'), page.locator('.download').click(),
@@ -97,6 +120,7 @@ async function installation(page, screenshot) {
 }
 async function desktop() {
   const page = await session();
+  await projectLinks(page);
   const click = (point) => page.mouse.click(...point);
   await layer(page, 'base');
   const first = await snap(page, 'Knob1');
@@ -278,6 +302,7 @@ async function desktop() {
 }
 async function phone() {
   const page = await session({ mobile: true, width: 390, height: 844, dpr: 2 });
+  await projectLinks(page);
   await snap(page, 'Phone');
   await installation(page,'Phone-Install');
   await page.touchscreen.tap(118, 540);
@@ -310,6 +335,7 @@ async function phone() {
   await page.locator('#reset').tap();
   await page.setViewportSize({ width: 844, height: 390 });
   await settle(page);
+  await projectLinks(page);
   await page.locator('.layers [data-layer=mouse]').tap();
   await layer(page, 'mouse');
   await page.close();
@@ -317,6 +343,7 @@ async function phone() {
 }
 async function file() {
   const page = await session({ localFile: true });
+  await projectLinks(page);
   await page.mouse.click(...right);
   await layer(page, 'mouse');
   await page.mouse.click(...left);

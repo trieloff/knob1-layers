@@ -46,6 +46,12 @@
           <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Install</span>
         </button>
       </div>
+      <nav class="resources" aria-label="Project links">
+        <a href="https://www.worklouder.cc/knob1" target="_blank" rel="noopener" title="Original Knob.1 keyboard">Work Louder</a>
+        <a href="https://getbb.app/" target="_blank" rel="noopener" title="bb agentic IDE">bb</a>
+        <a href="https://folivora.ai/" target="_blank" rel="noopener" title="BetterTouchTool for Mac">BetterTouchTool</a>
+        <a href="https://github.com/trieloff/knob1-layers" target="_blank" rel="noopener" title="Knob.1 Layers source and releases">GitHub</a>
+      </nav>
     </header>
     <footer>
       <div class="gestures">
@@ -80,7 +86,7 @@
         <button id="install-close" class="icon" aria-label="Close installation guide"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
       </div>
       <div class="install-body">
-        <p>Independent firmware for the 78-key ANSI Work Louder Knob.1. Use macOS Dvorak. Click a key in the demo to hear the actual keyboard before you install anything.</p>
+        <p>Independent firmware for the 78-key ANSI <a href="https://www.worklouder.cc/knob1" target="_blank" rel="noopener">Work Louder Knob.1</a>. Use macOS Dvorak. Click a key in the demo to hear the actual keyboard before you install anything.</p>
         <section>
           <h3>01 &nbsp; Check your keyboard</h3>
           <p>Tested on one ESP32-S3 board with Work Louder 0.6.0. Keep a second keyboard available. Charging is manual and experimental. Read the recovery steps first.</p>
@@ -100,6 +106,11 @@
           <h3>04 &nbsp; Try it in TextEdit</h3>
           <p>Tap B twice, then S for 🧵. Press Space to exit silently. Hold B from the base layer for the native Mac picker. If the shortcut stops working on every keyboard, save any active recording and quit QuickTime Player.</p>
           <a href="https://github.com/trieloff/knob1-layers" target="_blank" rel="noopener">Source and keymap on GitHub ↗</a>
+        </section>
+        <section>
+          <h3>Optional display integration</h3>
+          <p>Use <a href="https://getbb.app/" target="_blank" rel="noopener">bb</a> to show the current model, context usage and activity on the physical keyboard over USB. The demo shows example values.</p>
+          <a href="https://github.com/trieloff/knob1-layers/tree/main/Knob1/bb-plugin-knobstatus" target="_blank" rel="noopener">Set up the bb plugin ↗</a>
         </section>
       </div>
     </dialog>
@@ -156,7 +167,7 @@
             <p>Press any other key to exit. That first press only closes Emoji.</p>
           </section>
         </div>
-        <p class="note">Select a key to inspect it. Drag to rotate, scroll or pinch to zoom, and right-drag or use two fingers to pan. Press 1–4 to change layers, T for the other view and R to reset. All device controls and display values are simulated.</p>
+        <p class="note">Select a key to inspect it. Drag to rotate, scroll or pinch to zoom, and right-drag or use two fingers to pan. Press 1–4 to change layers, T for the other view and R to reset. The browser simulates key behavior and shows saved display images. It does not run the ESP32-S3 firmware.</p>
       </div>
     </dialog>
   </main>
