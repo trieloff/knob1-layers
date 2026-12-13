@@ -319,3 +319,39 @@ Noto Emoji artwork, Copyright Google LLC. Adapted into RGB565 icons on black.
    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
    See the License for the specific language governing permissions and
    limitations under the License.
+
+
+ESP32-S3 emulator and supporting files
+The virtual Knob.1 uses esp32sim 0.4.0, including its JavaScript JIT host,
+from https://github.com/mikroverk/esp32sim at 09d6678441d15be65fe33c1a1f292c8996dc0d6a.
+This build adds USB device FIFO support to esp-periph and esp32s3.
+The MIT license below applies to esp32sim.
+ADC coefficients copyright 2019–2024 Espressif Systems (Shanghai) CO LTD.
+The ESP32-S3 revision 0 ROM ELF from espressif/esp-rom-elfs (20260528)
+and the ESP-IDF bootloader distributed with Arduino-ESP32 3.3.11 are from
+Espressif Systems. Apache License 2.0 applies, reproduced above.
+The embedded KnobUSB application is the public Layers v0.2.18 release.
+For sources, attribution and build instructions see
+https://github.com/trieloff/knob1-layers/tree/main/Knob1-3D/emulator
+
+MIT License
+
+Copyright (c) 2026 Joakim Eriksson (@joakimeriksson), Alice (@aliceisjustplaying) and Mattia Fiumara (@mfiumara)
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

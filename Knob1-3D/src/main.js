@@ -1,3 +1,4 @@
+import { Firmware } from './firmware.js';
 import { Keyboard } from './model.js';
 import { soundControl, strike } from './sound.js';
 import { keys, layers, Layers, describe } from './layout.js';
@@ -19,7 +20,7 @@ const hints = {
 };
 const imagePath = (layer) => window.framesEmbedded?.[layer] || './display-assets/' + layer + '.png';
 const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-let model,
+let firmware, model,
   tipItem,
   tipTimer,
   dismissTimer,
@@ -31,18 +32,25 @@ const pointers = new Map();
 function refresh() {
   const layer = state.current;
   canvas.dataset.layer = layer;
-  model.setLayer(layer);
+  model.setLayer(layer, firmware?.lights);
   $$('#guide-tabs button,.layers button').forEach((button) => {
     button.setAttribute('aria-pressed', String(button.dataset.layer === layer));
   });
   $$('[data-page]').forEach((page) => (page.hidden = page.dataset.page !== layer));
   const preview = $('#preview');
-  preview.src = imagePath(layer);
+  preview.src = firmware?.ready ? firmware.lcd.toDataURL() : imagePath(layer);
+  $('#caption').textContent = firmware?.ready ? 'Live LCD' : 'Display preview';
   preview.alt = layers[layer] + ' display preview';
   $('#hint').innerHTML = hints[layer];
   clearTip();
 }
+function deviceUpdate(mode, lcd) {
+  model.liveDisplay(lcd);
+  if (mode) state.select(mode);
+  refresh();
+}
 function select(layer) {
+  if (firmware?.worker) return firmware.send('select', {target:layer});
   if (layer === state.current) return;
   state.select(layer);
   refresh();
@@ -94,6 +102,7 @@ function hover(item) {
   model.invalidate();
 }
 function turn(item, step) {
+  firmware.send('turn', {index:item.i, ticks:step});
   item.angle -= (step * Math.PI) / 12;
   if (item.i === 0) level = clamp(level + step * 5, 0, 100);
   showTip(item, item.i === 0 ? 'Preview · ' + level + '%' : step > 0 ? 'Redo · ⌘⇧Z' : 'Undo · ⌘Z', true);
@@ -168,6 +177,10 @@ function multi() {
 }
 function cancelHold() {
   clearTimeout(gesture?.timer);
+  if (gesture?.deviceHold) {
+    firmware.key(gesture.item.k, false);
+    gesture.deviceHold = false;
+  }
   if (gesture?.held) {
     Object.assign(state, gesture.previous);
     gesture.held = false;
@@ -197,7 +210,12 @@ function pointerDown(e) {
     model.down = item;
     gesture.releaseSound = strike(item?.k);
   }
-  if (mode === 'orbit' && item?.k?.fp === 'num' && state.current !== 'emoji') {
+  if (firmware.ready && mode === 'orbit' && item?.k) {
+    gesture.timer = setTimeout(() => {
+      gesture.deviceHold = true;
+      firmware.key(item.k, true);
+    }, 215);
+  } else if (mode === 'orbit' && item?.k?.fp === 'num' && state.current !== 'emoji') {
     gesture.timer = setTimeout(() => {
       gesture.held = true;
       if (state.current !== 'num') select('num');
@@ -243,7 +261,7 @@ function pointerUp(e) {
   if (!g) return;
   g.releaseSound?.();
   if (pointers.size && g.mode === 'pinch') return;
-  const held = g.held;
+  const held = g.held || g.deviceHold;
   cancelHold();
   model.down = null;
   const item = g.item;
@@ -254,7 +272,8 @@ function pointerUp(e) {
     else if (item.type === 'screen') openGuide(true);
     else {
       model.press(item);
-      if (state.pressKey(item.k, g.down, e.timeStamp)) refresh();
+      if (firmware.worker) firmware.key(item.k);
+      else if (state.pressKey(item.k, g.down, e.timeStamp)) refresh();
       else showTip(item, null, true);
     }
   }
@@ -305,7 +324,7 @@ function events() {
   $('#out').onclick = () => zoom(1 / 1.25);
   $('#top').onclick = () => view(!topView);
   $('#reset').onclick = reset;
-  $$('[data-layer]').forEach((button) => (button.onclick = () => select(button.dataset.layer)));
+  $$('button[data-layer]').forEach((button) => (button.onclick = () => select(button.dataset.layer)));
   $$('[data-guide]').forEach((button) => (button.onclick = openGuide));
   $('#close').onclick = () => book.close();
   book.addEventListener('click', (e) => {
@@ -319,7 +338,10 @@ function events() {
     releases.get(e.code)?.();
     releases.delete(e.code);
   });
-  window.addEventListener('blur', () => releases.clear());
+  window.addEventListener('blur', () => {
+    for (const release of releases.values()) release?.();
+    releases.clear();
+  });
   window.addEventListener('keydown', (e) => {
     if (book.open || install.open || e.metaKey || e.altKey || e.ctrlKey || gesture) return;
     const key = e.key.toLowerCase();
@@ -351,7 +373,13 @@ function events() {
       if (item) {
         if (e.key === ' ') e.preventDefault();
         model.press(item);
-        releases.set(e.code, strike(item.k));
+        const sound = strike(item.k);
+        const device = firmware.ready ? firmware.worker : null;
+        if (device) firmware.key(item.k, true);
+        releases.set(e.code, () => {
+          sound?.();
+          if (device && device === firmware.worker) firmware.key(item.k, false);
+        });
       }
     }
   });
@@ -377,6 +405,7 @@ async function start() {
   }
   refresh();
   events();
+  firmware = new Firmware(deviceUpdate);
   requestAnimationFrame(() => ($('#loading').hidden = true));
 }
 start().catch((error) => {

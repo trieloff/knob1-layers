@@ -971,3 +971,92 @@ figcaption {
   .actions button#top span { display: none }
   .actions button#top { width: 40px; padding: 0 }
 }
+
+.runner {
+  position: absolute;
+  top: max(var(--y), env(safe-area-inset-top));
+  left: 46%;
+  transform: translateX(-50%);
+  display: grid;
+  justify-items: center;
+  align-items: start;
+  gap: 8px;
+  pointer-events: none;
+}
+#firmware { pointer-events: auto; padding: 0 18px; gap: 7px }
+#firmware svg { width: 15px; height: 15px; fill: var(--accent); stroke: none }
+#firmware:hover { background: white }
+#firmware[aria-pressed=true] { color: #fff; background: #282825 }
+#firmware[aria-pressed=true] .play, #firmware[aria-pressed=false] .stop { display: none }
+#telemetry { display: grid; gap: 4px; justify-items: center; white-space: nowrap; font-size: 13px }
+#signal { font-weight: 600 }
+#signal::before { content: ''; display: inline-block; background: #218568; border-radius: 50%; width: 7px; height: 7px; margin: 0 6px 1px 0 }
+#packet { color: #53534e; font: 11px/1.35 ui-monospace, Menlo, monospace }
+#machine-info { margin: 0 0 18px; background: #eaeae5; padding: 15px 18px; border-radius: 18px; font-size: 13px }
+#machine-info div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:5px }
+#machine-info p { margin: 9px 0; font-size: 13px }
+#machine-info select, #reboot { font: inherit; margin: 2px 0; height: 32px; border: 0; background: #fff; border-radius: 20px; padding: 0 10px }
+#reboot { margin-left: 6px }
+@media (max-width: 1080px) {
+  .runner { left: 44% }
+  #firmware { height: 40px; font-size: 13px; padding: 0 12px }
+}
+@media (max-width: 960px) and (min-height: 661px), (max-width: 960px) and (orientation: portrait) {
+  .runner { top: calc(var(--y) + 99px); left: 50%; display: flex; align-items: center; gap: 14px }
+  #telemetry { justify-items: start }
+}
+@media (max-width: 600px) and (orientation: portrait) {
+  .runner { top: calc(var(--y) + 156px); gap: 9px }
+  #firmware { height: 38px; padding: 0 12px; font-size: 12.5px }
+  #packet { font-size: 10px }
+}
+@media (max-width: 355px) and (orientation: portrait) {
+  .runner { top: calc(var(--y) + 130px) }
+  #firmware { padding: 0 8px; font-size: 12px }
+  #packet { font-size: 9px }
+}
+@media (max-height: 660px) and (orientation: landscape) {
+  .runner { top: var(--y); left: calc(var(--x) + 125px); transform: none; justify-items: start; gap: 2px }
+  #firmware { height: 35px; font-size: 12px; padding: 0 10px }
+  #telemetry { justify-items: start; font-size: 11px; gap: 1px }
+  #packet { font-size: 9px }
+}
+@media (max-height: 660px) and (min-width: 1101px) {
+  .resources { left: 300px }
+}
+@media (min-width: 961px) and (max-width: 1180px) and (min-height: 661px) {
+  #reset span, #install span { display: none }
+  #reset, #install { width: 43px; padding: 0 }
+  .runner { left: 47% }
+  .brand { letter-spacing: .07em; font-size: 10px }
+  .spec { padding-left: 12px }
+  .resources { gap: 12px }
+}
+@media (min-width: 601px) and (max-width: 960px) and (min-height: 661px) and (max-height: 760px) {
+  .runner { top: calc(var(--y) + 86px) }
+  #firmware { height: 34px }
+}
+@media (max-width: 600px) and (max-height: 750px) and (orientation: portrait) {
+  .runner { top: auto; bottom: calc(max(var(--y), env(safe-area-inset-bottom)) + 109px) }
+}
+@media (max-width: 740px) and (orientation: landscape) {
+  .runner { left: calc(var(--x) + 110px) }
+  #firmware { font-size: 11px; gap: 4px; padding: 0 7px }
+  #packet { display:none }
+}
+@media (max-width: 580px) and (orientation: landscape) {
+  .runner { left: var(--x); top: calc(var(--y) + 39px) }
+  #firmware { height: 28px }
+  #telemetry { display: none }
+}
+.inspecting #telemetry { background: #f9f8f2f2; border-radius: 12px; padding: 6px 9px }
+@media (max-height: 360px) and (orientation: landscape) {
+  .runner { top: auto; bottom: var(--y); left: var(--x) }
+  #telemetry { display: grid; position: fixed; right: var(--x); bottom: calc(var(--y) + 10px) }
+  #packet { display:none }
+}
+@media (max-height: 360px) and (max-width: 700px) and (orientation: landscape) {
+  #firmware { width: 36px; height: 36px }
+  #firmware span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%) }
+  #telemetry { max-width: 13vw; white-space: normal }
+}

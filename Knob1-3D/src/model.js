@@ -246,14 +246,21 @@ export class Keyboard {
     this.screenMaps[layer] = texture;
     if (layer === this.layer) this.showDisplay();
   }
+  liveDisplay(canvas) {
+    if (!canvas) {
+      this.screenMaps.live?.dispose();
+      delete this.screenMaps.live;
+    } else if (!this.screenMaps.live) this.setImage('live', canvas);
+    else this.screenMaps.live.needsUpdate = true;
+  }
   showDisplay() {
     const mat = this.screen.lcd.material;
-    mat.map = this.screenMaps[this.layer] || null;
+    mat.map = this.screenMaps.live || this.screenMaps[this.layer] || null;
     mat.color.setHex(mat.map ? 0xffffff : 0x080808);
     mat.needsUpdate = true;
     this.invalidate();
   }
-  setLayer(layer) {
+  setLayer(layer, lights) {
     this.layer = layer;
     const now = performance.now();
     for (const item of this.items) {
@@ -261,7 +268,7 @@ export class Keyboard {
       const next = mapping(k, layer);
       const changed = item.mapped.kind !== next.kind;
       item.mapped = next;
-      const active = next.lit;
+      const active = lights ? lights.includes(k.r * 14 + k.c) : next.lit;
       // The map flips at the low point of a short travel, then rises in a wave.
       if (changed) {
         const name = next.kind === 'base' ? 'base' : layer;

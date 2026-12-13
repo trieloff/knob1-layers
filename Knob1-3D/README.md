@@ -8,9 +8,15 @@ A WebGL 2 viewer of the 78-key ANSI Work Louder Knob.1 with the custom macOS Dvo
 
 Run `npm ci` and `npm run build` in this directory to create the following files.
 
-- Open [Knob1-offline.html](Knob1-offline.html) directly in a modern browser. It contains the renderer, font, four display images, sound samples, BetterTouchTool preset and dependency licenses.
+- Open [Knob1-offline.html](Knob1-offline.html) directly in a modern browser. It contains the renderer, font, four display images, the ESP32-S3 emulator, sound samples, BetterTouchTool preset and dependency licenses.
 - For HTTP, use **only [dist/](dist/)** as the document root. The entry point is [index.html](dist/index.html). All asset paths are relative. There is no build or package install step to serve the prepared files.
 - From the project folder run `node serve.mjs 4173` for a loopback-only server. It serves the public build and rejects paths resolving outside that directory. Stop it with Control+C.
+
+## Boot the firmware
+
+Choose **[Run firmware](https://trieloff.github.io/knob1-layers/#firmware)**. The browser boots the public 0.2.18 release in a virtual ESP32-S3. Press a key to inspect the last nonzero USB report. Click the LCD to see the live frame or send an example bb context percentage. The layer buttons operate the emulated switches. Stop the worker to return to the instant preview.
+
+The current offline build includes the emulator. The older standalone file on the original 0.2.18 release predates it. See [the emulator guide](emulator/README.md) for what the board models, timings and rebuild instructions.
 
 ## Use the model
 
@@ -44,7 +50,7 @@ The lighting illustrates USB-powered layer positions. The base has no backlight.
 | H T N S | 🙏 👀 ✅ 🧵 |
 | ← ↑ ↓ → | 👈 👆 👇 👉 |
 
-Double-click or double-tap Dvorak B immediately left of M, or choose Emoji directly. The viewer allows up to 360 ms between taps. On the Mac, holding B invokes the palette with Control + Command + Space. The model describes this shortcut without executing it. Emoji artwork follows the browser's system font.
+Double-click or double-tap Dvorak B immediately left of M, or choose Emoji directly. The instant preview allows up to 360 ms between taps. The emulator gives pointer users 330 ms to repeat a B click while pausing the virtual clock. On the Mac, holding B invokes the palette with Control + Command + Space. The model describes this shortcut without executing it. Emoji artwork follows the browser's system font.
 
 ## Sound
 
@@ -52,7 +58,7 @@ The 24 kHz mono [sample bank](src/switches.wav) contains 11 matched press and re
 
 ## Modeling notes
 
-Case proportions, key widths, dials and colors are modeled from the [supplied top-view photograph](https://framerusercontent.com/images/bHTrrebFn6BRgwF2cG9MnQ67HqI.jpg?width=2160&height=2160). Depths, materials and obscured surfaces are visual approximations. The viewer simulates key travel and dial feedback. It uses no hardware APIs, sends no keystrokes or device commands, and displays static example frames.
+Case proportions, key widths, dials and colors are modeled from the [supplied top-view photograph](https://framerusercontent.com/images/bHTrrebFn6BRgwF2cG9MnQ67HqI.jpg?width=2160&height=2160). Depths, materials and obscured surfaces are visual approximations. The viewer simulates key travel and dial feedback. The instant preview uses example frames. While the emulator is running, the model displays the pixels transmitted by the firmware over the virtual SPI bus. Both modes keep keystrokes inside the page.
 
 ## Source and verification
 
@@ -63,6 +69,7 @@ npm ci
 npm run build
 npm test
 npm run test:browser
+npm run test:firmware
 ```
 
 - [src/layout.js](src/layout.js) encodes the switch positions and mappings from the prepared Layout.h, Controls.h and layout notes, including the updated punctuation and emoji shortcuts.

@@ -1,0 +1,11 @@
+The virtual Knob.1 uses esp32sim 0.4.0, including its JavaScript JIT host,
+from https://github.com/mikroverk/esp32sim at 09d6678441d15be65fe33c1a1f292c8996dc0d6a.
+This build adds USB device FIFO support to esp-periph and esp32s3.
+The MIT license below applies to esp32sim.
+ADC coefficients copyright 2019–2024 Espressif Systems (Shanghai) CO LTD.
+The ESP32-S3 revision 0 ROM ELF from espressif/esp-rom-elfs (20260528)
+and the ESP-IDF bootloader distributed with Arduino-ESP32 3.3.11 are from
+Espressif Systems. Apache License 2.0 applies, reproduced above.
+The embedded KnobUSB application is the public Layers v0.2.18 release.
+For sources, attribution and build instructions see
+https://github.com/trieloff/knob1-layers/tree/main/Knob1-3D/emulator

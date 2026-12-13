@@ -1,0 +1,148 @@
+--- a/esp-periph/src/usb_otg.rs
++++ b/esp-periph/src/usb_otg.rs
+@@ -10,7 +10,7 @@
+ //!
+ //! The core answers transactions the link asks of it (a SETUP, an IN token, an OUT data packet)
+ //! at once from its endpoint registers, moving the payload through DMA; the link decides when
+-//! they happen. Slave mode (the data FIFOs from 0x1000) and host mode are not modelled.
++//! they happen. The Knob.1 build also models the device-mode FIFOs used by TinyUSB.
+ pub mod link;
+ pub use link::{BusEvent, Completion, Handshake, InReply, LinkFault, LinkStats, Outcome, PortStatus, Request, Speed, UsbFunction, UsbLink, UsbTiming};
+ use crate::device::{Device, WriteEffect};
+@@ -187,13 +187,17 @@
+     phy: bool,
+     /// a (micro)frame in ticks at the enumerated speed
+     frame: u64,
++    rx_status: std::collections::VecDeque<u32>,
++    rx_words: std::collections::VecDeque<u32>,
++    tx_bytes: [std::collections::VecDeque<u8>; 16],
+     pub stats: Dwc2Stats,
+     log: bool,
+ }
+
+ impl Dwc2 {
+     pub fn new(cfg: Dwc2Config) -> Self {
+-        let mut d = Dwc2 { cfg, gotgctl: 0, gotgint: 0, gahbcfg: 0, gusbcfg: 0, grstctl: 0, gintsts: 0, gintmsk: 0, grxfsiz: 0, gnptxfsiz: 0, gdfifocfg: 0,
++        let mut d = Dwc2 { cfg,
++            rx_status: Default::default(), rx_words: Default::default(), tx_bytes: Default::default(), gotgctl: 0, gotgint: 0, gahbcfg: 0, gusbcfg: 0, grstctl: 0, gintsts: 0, gintmsk: 0, grxfsiz: 0, gnptxfsiz: 0, gdfifocfg: 0,
+             dieptxf: [0; 15], pcgcctl: 0, dcfg: 0, dctl: 0, diepmsk: 0, doepmsk: 0, daintmsk: 0, diepempmsk: 0,
+             ep_in: [Ep::default(); 16], ep_out: [Ep::default(); 16], ram: RegRam::new(), vbus: false, speed: None, sof_since: None,
+             sof_ack: 0, suspended: false, setup_phase: false, setup_stash: None, pullup_seen: false, now: 0, link: None, pending: false,
+@@ -208,7 +212,22 @@
+     /// configuration's FIFO depths (usb_dwc_cfg.h OTG20_RX_DFIFO_DEPTH, OTG20_TX_DINEP_DFIFO_DEPTH_n,
+     /// OTG20_DFIFO_DEPTH on the P4, the OTG_ ones on the S3); GUSBCFG to USBTrdTim 5. DCTL.SDIS
+     /// resets to 1, so nothing pulls D+ up before the firmware connects.
++    pub fn fifo_read(&mut self) -> u32 { self.rx_words.pop_front().unwrap_or(0) }
++    pub fn fifo_write(&mut self, n: usize, word: u32) {
++        self.tx_bytes[n].extend(word.to_le_bytes());
++    }
++    fn receive(&mut self, ep: u8, status: u32, bytes: &[u8]) {
++        self.rx_status.push_back((status << 17) | ((bytes.len() as u32) << 4) | ep as u32);
++        for b in bytes.chunks(4) {
++            let mut word = [0; 4];
++            word[..b.len()].copy_from_slice(b);
++            self.rx_words.push_back(u32::from_le_bytes(word));
++        }
++    }
+     pub fn reset_registers(&mut self) {
++        self.rx_status.clear();
++        self.rx_words.clear();
++        for fifo in &mut self.tx_bytes { fifo.clear(); }
+         let (words, tx) = (self.cfg.fifo_words, self.cfg.tx_fifo_words);
+         self.gusbcfg = 5 << 10;
+         self.dcfg = 0;
+@@ -345,7 +364,8 @@
+     fn daint(&self) -> u32 {
+         let mut v = 0;
+         for n in 0..self.cfg.eps {
+-            let i = self.ep_in[n].int;
++            let mut i = self.ep_in[n].int;
++            if self.gahbcfg & GAHBCFG_DMAEN == 0 && self.tx_bytes[n].is_empty() { i |= epint::TXFE; }
+             if i & self.diepmsk & 0x7f7f != 0 || (i & epint::TXFE != 0 && self.diepempmsk & (1 << n) != 0) { v |= 1 << n; }
+             if self.ep_out[n].int & self.doepmsk & 0xffff != 0 { v |= 1 << (16 + n); }
+         }
+@@ -361,6 +381,7 @@
+         if d & 0xffff != 0 { v |= gint::IEPINT; }
+         if d >> 16 != 0 { v |= gint::OEPINT; }
+         if self.sof_due() { v |= gint::SOF; }
++        if !self.rx_status.is_empty() { v |= 1 << 4; } // RXFLVL
+         v
+     }
+
+@@ -521,6 +542,14 @@
+         for e in [&mut self.ep_in[0], &mut self.ep_out[0]] { e.ctl = (e.ctl & !epctl::STALL) | epctl::NAKSTS; }
+         self.ep_in[0].pid = true;
+         self.ep_out[0].pid = true;
++        if self.gahbcfg & GAHBCFG_DMAEN == 0 {
++            self.receive(0, 6, &pkt);
++            self.receive(0, 4, &[]);
++            self.ep_out[0].int |= epint::SETUP;
++            self.ep_out[0].ctl &= !epctl::EPENA;
++            self.tx_bytes[0].clear();
++            return;
++        }
+         self.setup_phase = true;
+         if self.ep_out[0].ctl & epctl::EPENA != 0 { self.deliver_setup(mem, pkt); } else { self.setup_stash = Some(pkt); }
+         if self.log { eprintln!("[usb_otg] SETUP {:02x?}", pkt); }
+@@ -541,7 +570,12 @@
+         }
+         let len = (xfer as usize).min(mps).min(max);
+         let mut data = vec![0u8; len];
+-        if len > 0 && mem.read(e.dma, &mut data).is_err() {
++        if self.gahbcfg & GAHBCFG_DMAEN == 0 {
++            let fifo = &mut self.tx_bytes[n];
++            if fifo.len() < len { return InReply::Nak; }
++            for b in &mut data { *b = fifo.pop_front().unwrap(); }
++            if pkt == 1 { fifo.clear(); } // word padding
++        } else if len > 0 && mem.read(e.dma, &mut data).is_err() {
+             self.ep_in[n].int |= epint::AHBERR;
+             self.stats.dma_faults += 1;
+             return InReply::Nak;
+@@ -581,7 +615,10 @@
+         }
+         let mps = self.mps(n, true);
+         let len = data.len().min(xfer as usize);
+-        if len > 0 && mem.write(e.dma, &data[..len]).is_err() {
++        if self.gahbcfg & GAHBCFG_DMAEN == 0 {
++            self.receive(ep, 2, &data[..len]);
++            if pkt == 1 || data.len() < mps { self.receive(ep, 3, &[]); }
++        } else if len > 0 && mem.write(e.dma, &data[..len]).is_err() {
+             self.ep_out[n].int |= epint::AHBERR;
+             self.stats.dma_faults += 1;
+             return Handshake::Nak;
+@@ -625,12 +662,13 @@
+             GOTGCTL => (self.gotgctl & gotgctl::RW) | gotgctl::CIDSTS | (self.bvalid() as u32) << 19
+                 | if self.gotgctl & gotgctl::AVALOEN != 0 && self.gotgctl & gotgctl::AVALOVAL != 0 { gotgctl::ASVLD } else { 0 },
+             GOTGINT => self.gotgint,
++            GRXSTSR => self.rx_status.front().copied().unwrap_or(0),
++            GRXSTSP => self.rx_status.pop_front().unwrap_or(0),
+             GAHBCFG => self.gahbcfg,
+             GUSBCFG => self.gusbcfg,
+             GRSTCTL => self.grstctl,
+             GINTSTS => self.gintsts_now(),
+             GINTMSK => self.gintmsk,
+-            GRXSTSR | GRXSTSP => 0,
+             GRXFSIZ => self.grxfsiz,
+             GNPTXFSIZ => self.gnptxfsiz,
+             // non-periodic TX queue: four free entries, the FIFO empty
+--- a/esp32s3/src/bus.rs
++++ b/esp32s3/src/bus.rs
+@@ -496,6 +496,7 @@
+     fn is_periph(addr: u32) -> bool { (PERIPH_BASE..PERIPH_END).contains(&addr) }
+
+     fn periph_read(&mut self, addr: u32) -> u32 {
++        if addr >> 12 == 0x60081 { return self.periph.usb_otg.fifo_read(); }
+         if (MMU_TABLE..MMU_TABLE + (MMU_ENTRIES as u32) * 4).contains(&addr) {
+             return self.mmu[((addr - MMU_TABLE) >> 2) as usize];
+         }
+@@ -531,6 +532,10 @@
+         self.refresh_tick_budget();   // the write may have armed something
+     }
+     fn periph_write_inner(&mut self, addr: u32, v: u32) {
++        if (0x60081..=0x60085).contains(&(addr >> 12)) {
++            self.periph.usb_otg.fifo_write(((addr >> 12) - 0x60081) as usize, v);
++            return;
++        }
+         if (MMU_TABLE..MMU_TABLE + (MMU_ENTRIES as u32) * 4).contains(&addr) {
+             let i = ((addr - MMU_TABLE) >> 2) as usize;
+             if self.mmu[i] != v & 0xffff { self.mmu[i] = v & 0xffff; self.invalidate_tlb(); }

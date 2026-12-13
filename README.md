@@ -1,8 +1,10 @@
 # Knob.1 Layers
 
-[Try the 3D keyboard](https://trieloff.github.io/knob1-layers/) · [Install and recover](INSTALL.md) · [Firmware 0.2.18](https://github.com/trieloff/knob1-layers/releases/tag/v0.2.18) · [BetterTouchTool preset](https://github.com/trieloff/knob1-layers/releases/download/v0.2.18/Knob1-Layers.bttpreset)
+[Run the ESP32-S3 firmware](https://trieloff.github.io/knob1-layers/#firmware) · [Try the 3D keyboard](https://trieloff.github.io/knob1-layers/) · [Install and recover](INSTALL.md) · [Firmware 0.2.18](https://github.com/trieloff/knob1-layers/releases/tag/v0.2.18) · [BetterTouchTool preset](https://github.com/trieloff/knob1-layers/releases/download/v0.2.18/Knob1-Layers.bttpreset)
 
 An independent firmware and interactive guide for the ANSI Work Louder Knob.1 on macOS Dvorak. Click the keys to hear recorded press and release sounds. Rotate the model, turn the dials or open the guide to inspect a layer. The browser demo runs locally without a connected keyboard.
+
+Choose **Run firmware** to cold boot the public 0.2.18 binary in an [emulated ESP32-S3](Knob1-3D/emulator/). Click left FP and the J cap to see the HID report for 5. The virtual board drives the LCD and key lighting. Open the LCD to send a sample bb status. USB stays inside the browser. Bluetooth and charging require physical hardware.
 
 [![Dvorak keyboard with the violet Emoji layer active](Knob1-3D/preview.png)](https://trieloff.github.io/knob1-layers/)
 

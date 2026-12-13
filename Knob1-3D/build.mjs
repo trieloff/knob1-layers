@@ -24,11 +24,21 @@ const licenses = (
     ),
   )
 ).join('\n\n') + '\n\nNoto Emoji artwork, Copyright Google LLC. Adapted into RGB565 icons on black.\n' +
-  (await readFile('public/APACHE-2.0.txt', 'utf8'));
+  (await readFile('public/APACHE-2.0.txt', 'utf8')) +
+  '\n\nESP32-S3 emulator and supporting files\n' +
+  (await readFile('emulator/NOTICE', 'utf8')) + '\n' +
+  (await readFile('emulator/LICENSE-esp32sim', 'utf8'));
 await save('licenses.txt', licenses);
 const html = await readFile('src/index.html', 'utf8');
 const css = await readFile('src/viewer.css', 'utf8');
+const board = await readFile('../docs/esp32s3.wasm.gz');
+await save('esp32s3.wasm.gz', board);
+const worker = await build({
+  entryPoints: ['src/board-worker.js'], format: 'iife', bundle: true, minify: true,
+  write: false, target: ['safari16', 'chrome110', 'firefox115'],
+});
 const bundle = await build({
+  define: { WORKER_SOURCE: JSON.stringify(worker.outputFiles[0].text) },
   entryPoints: ['src/main.js'],
   format: 'iife',
   bundle: true,
@@ -52,7 +62,7 @@ const offline = html
   .replace(
     '<script defer src="./viewer.js"></script>',
     () =>
-      '<script>window.framesEmbedded=' +
+      '<script>window.firmwareEmbedded="' + board.toString('base64') + '";window.framesEmbedded=' +
       JSON.stringify(files) +
       ';\n' +
       js.replace(/<\/script/gi, '<\\/script') +

@@ -53,6 +53,13 @@
         <a href="https://github.com/trieloff/knob1-layers" target="_blank" rel="noopener" title="Knob.1 Layers source and releases">GitHub</a>
       </nav>
     </header>
+    <div class="runner">
+      <button id="firmware" class="plate" aria-pressed="false" title="Boot the release binary on a virtual ESP32-S3">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 4l13 8-13 8z"/><path class="stop" d="M5 5h14v14H5z"/></svg>
+        <span>Run firmware</span>
+      </button>
+      <output id="telemetry" hidden><strong id="signal"></strong><code id="packet"></code></output>
+    </div>
     <footer>
       <div class="gestures">
         <span><svg viewBox="0 0 24 24"><path d="M6.5 17C3.7 16 2 14.5 2 12c0-3.1 4.5-5.5 10-5.5s10 2.4 10 5.5c0 3-4.3 5.4-9.6 5.5m3.3 3.1-3.6-3.1 3.6-3.3"/></svg>Drag to rotate</span>
@@ -123,8 +130,16 @@
         <div role="group" aria-label="Preview layer" id="guide-tabs">
           <button data-layer="base">Dvorak</button><button data-layer="num">Numpad</button><button data-layer="mouse">Mouse</button><button data-layer="emoji">Emoji</button>
         </div>
+        <section id="machine-info" hidden>
+          <div><b>ESP32-S3 · Layers 0.2.18</b><span id="processor"></span></div>
+          <p>The release binary runs inside this browser. The virtual USB host shows the last key or pointer report. Bluetooth and charging are unavailable. The clock pauses between gestures.</p>
+          <label>Send sample bb status
+            <select id="sample"><option disabled selected value="">Context</option><option value="25">25%</option><option value="61">61%</option><option value="90">90%</option></select>
+          </label>
+          <button id="reboot">Restart firmware</button>
+        </section>
         <div class="guide-content">
-          <figure><img id="preview" alt="Keyboard display" width="100" height="310"><figcaption>Display preview</figcaption></figure>
+          <figure><img id="preview" alt="Keyboard display" width="100" height="310"><figcaption id="caption">Display preview</figcaption></figure>
           <section data-page="base">
             <h3>Reading the caps</h3>
             <p>Orange letters show the Dvorak output. The original homing keys <b>F</b> and <b>J</b> type <b>U</b> and <b>H</b>. The displaced U and H caps type F and J.</p>
