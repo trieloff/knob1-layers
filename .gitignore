@@ -1,0 +1,25 @@
+# Public project allowlist. Private recovery data never belongs in git.
+/*
+!/.gitignore
+!/README.md
+!/INSTALL.md
+!/docs/
+!/Knob1/
+!/Knob1-3D/
+!/publish.sh
+Knob1/build/
+Knob1/stock/
+Knob1-3D/dist/
+Knob1-3D/screenshots/
+Knob1-3D/Knob1-offline.html
+*.zip
+*.bin
+*.elf
+*.m4a
+*.wav
+!Knob1-3D/src/switches.wav
+*.pyc
+__pycache__/
+node_modules/
+.DS_Store
+!/.gitattributes

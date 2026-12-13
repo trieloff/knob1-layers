@@ -1,0 +1,7 @@
+# Match the factory offsets. No partition table is distributed with the app.
+# Name, Type, SubType, Offset, Size
+phy_init,data,phy,0xf000,0x1000
+factory,app,factory,0x10000,0x800000
+nvs,data,nvs,0x810000,0x20000
+fs,data,spiffs,0x830000,0x200000
+coredump,data,coredump,0xa30000,0x10000

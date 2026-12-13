@@ -1,0 +1,340 @@
+{
+  "BTTPresetName": "Knob.1 Layers",
+  "BTTPresetUUID": "205722DE-3057-5E3F-9296-7E05542B255F",
+  "BTTPresetCreatorNotes": "Twelve emoji and the two-em dash. macOS Dvorak.",
+  "BTTPresetInfoURL": "https://github.com/trieloff/knob1-layers",
+  "BTTPresetContent": [
+    {
+      "BTTAppBundleIdentifier": "BT.G",
+      "BTTAppName": "Global",
+      "BTTTriggers": [
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 105,
+          "BTTShortcutModifierKeys": 8781824,
+          "BTTShortcutAdvancedModifierKeys": "8781827",
+          "BTTAdditionalConfiguration": "8781827",
+          "BTTTriggerNotes": "Knob.1 Layers · A → 😉",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10179\\u-8695 }"
+              },
+              "BTTUUID": "31969701-82C1-5C7C-ACAA-F17730EDD9FB",
+              "BTTTriggerParentUUID": "126670FC-F7DC-5F0E-97C2-9275562AB800"
+            }
+          ],
+          "BTTUUID": "126670FC-F7DC-5F0E-97C2-9275562AB800",
+          "BTTOrder": 0
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 107,
+          "BTTShortcutModifierKeys": 8781824,
+          "BTTShortcutAdvancedModifierKeys": "8781827",
+          "BTTAdditionalConfiguration": "8781827",
+          "BTTTriggerNotes": "Knob.1 Layers · O → 🚀",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10179\\u-8576 }"
+              },
+              "BTTUUID": "E98AA9A9-2060-53E3-89A3-CB5F93E0CD01",
+              "BTTTriggerParentUUID": "2C2B269D-CFD1-5294-AFF3-96CA7F82E93C"
+            }
+          ],
+          "BTTUUID": "2C2B269D-CFD1-5294-AFF3-96CA7F82E93C",
+          "BTTOrder": 1
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 113,
+          "BTTShortcutModifierKeys": 8781824,
+          "BTTShortcutAdvancedModifierKeys": "8781827",
+          "BTTAdditionalConfiguration": "8781827",
+          "BTTTriggerNotes": "Knob.1 Layers · E → 😀",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10179\\u-8704 }"
+              },
+              "BTTUUID": "E4A8E88E-92CF-58FE-8FAC-D7DA4390EFC1",
+              "BTTTriggerParentUUID": "AEC40D76-CE40-5156-BF97-CD4B2442B703"
+            }
+          ],
+          "BTTUUID": "AEC40D76-CE40-5156-BF97-CD4B2442B703",
+          "BTTOrder": 2
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 106,
+          "BTTShortcutModifierKeys": 8781824,
+          "BTTShortcutAdvancedModifierKeys": "8781827",
+          "BTTAdditionalConfiguration": "8781827",
+          "BTTTriggerNotes": "Knob.1 Layers · U → 👍",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10179\\u-9139 }"
+              },
+              "BTTUUID": "A30CE609-05A6-577A-A5C2-942D60B70FB8",
+              "BTTTriggerParentUUID": "8A9876BB-CA10-5BC0-8184-34D815A94426"
+            }
+          ],
+          "BTTUUID": "8A9876BB-CA10-5BC0-8184-34D815A94426",
+          "BTTOrder": 3
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 64,
+          "BTTShortcutModifierKeys": 8781824,
+          "BTTShortcutAdvancedModifierKeys": "8781827",
+          "BTTAdditionalConfiguration": "8781827",
+          "BTTTriggerNotes": "Knob.1 Layers · H → 🙏",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10179\\u-8625 }"
+              },
+              "BTTUUID": "19CD2D04-8502-5707-9539-FF67B09ACA54",
+              "BTTTriggerParentUUID": "0978670C-157C-546F-AA45-1167CEC48ADD"
+            }
+          ],
+          "BTTUUID": "0978670C-157C-546F-AA45-1167CEC48ADD",
+          "BTTOrder": 4
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 79,
+          "BTTShortcutModifierKeys": 8781824,
+          "BTTShortcutAdvancedModifierKeys": "8781827",
+          "BTTAdditionalConfiguration": "8781827",
+          "BTTTriggerNotes": "Knob.1 Layers · T → 👀",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10179\\u-9152 }"
+              },
+              "BTTUUID": "7071C91F-2D3E-5365-8A34-C193B1FBF433",
+              "BTTTriggerParentUUID": "57CE4E9B-AD40-5AEA-8E88-B054A437017C"
+            }
+          ],
+          "BTTUUID": "57CE4E9B-AD40-5AEA-8E88-B054A437017C",
+          "BTTOrder": 5
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 80,
+          "BTTShortcutModifierKeys": 8781824,
+          "BTTShortcutAdvancedModifierKeys": "8781827",
+          "BTTAdditionalConfiguration": "8781827",
+          "BTTTriggerNotes": "Knob.1 Layers · N → ✅",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u9989 }"
+              },
+              "BTTUUID": "C463FBE3-4E5A-5BDF-B9BE-22FD52D9E825",
+              "BTTTriggerParentUUID": "5562A1C0-6102-5F37-AAB1-8D53624BE336"
+            }
+          ],
+          "BTTUUID": "5562A1C0-6102-5F37-AAB1-8D53624BE336",
+          "BTTOrder": 6
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 90,
+          "BTTShortcutModifierKeys": 8781824,
+          "BTTShortcutAdvancedModifierKeys": "8781827",
+          "BTTAdditionalConfiguration": "8781827",
+          "BTTTriggerNotes": "Knob.1 Layers · S → 🧵",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10178\\u-8715 }"
+              },
+              "BTTUUID": "C3D1D98D-95F7-5ECF-98CF-F86B552821C2",
+              "BTTTriggerParentUUID": "8468FE76-BF30-5B5B-9548-0DD98AD8DF8A"
+            }
+          ],
+          "BTTUUID": "8468FE76-BF30-5B5B-9548-0DD98AD8DF8A",
+          "BTTOrder": 7
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 105,
+          "BTTShortcutModifierKeys": 9699328,
+          "BTTShortcutAdvancedModifierKeys": "9699337",
+          "BTTAdditionalConfiguration": "9699337",
+          "BTTTriggerNotes": "Knob.1 Layers · Left → 👈",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10179\\u-9144 }"
+              },
+              "BTTUUID": "968131EA-90DF-52D5-A54B-18F399AE0ECF",
+              "BTTTriggerParentUUID": "9DA754EA-4C94-5C08-BFAF-A3FAE1D38A54"
+            }
+          ],
+          "BTTUUID": "9DA754EA-4C94-5C08-BFAF-A3FAE1D38A54",
+          "BTTOrder": 8
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 107,
+          "BTTShortcutModifierKeys": 9699328,
+          "BTTShortcutAdvancedModifierKeys": "9699337",
+          "BTTAdditionalConfiguration": "9699337",
+          "BTTTriggerNotes": "Knob.1 Layers · Up → 👆",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10179\\u-9146 }"
+              },
+              "BTTUUID": "989A89C9-3F6C-59F7-AF35-B37EFFF2BC72",
+              "BTTTriggerParentUUID": "FB6364F7-B7CC-5173-9427-6772FE9F4639"
+            }
+          ],
+          "BTTUUID": "FB6364F7-B7CC-5173-9427-6772FE9F4639",
+          "BTTOrder": 9
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 113,
+          "BTTShortcutModifierKeys": 9699328,
+          "BTTShortcutAdvancedModifierKeys": "9699337",
+          "BTTAdditionalConfiguration": "9699337",
+          "BTTTriggerNotes": "Knob.1 Layers · Down → 👇",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10179\\u-9145 }"
+              },
+              "BTTUUID": "F82A3FDD-A862-5956-BB59-FCC8C86A0F6B",
+              "BTTTriggerParentUUID": "7F7A91DA-C8C6-5F52-82DB-AD539F57DCDF"
+            }
+          ],
+          "BTTUUID": "7F7A91DA-C8C6-5F52-82DB-AD539F57DCDF",
+          "BTTOrder": 10
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 106,
+          "BTTShortcutModifierKeys": 9699328,
+          "BTTShortcutAdvancedModifierKeys": "9699337",
+          "BTTAdditionalConfiguration": "9699337",
+          "BTTTriggerNotes": "Knob.1 Layers · Right → 👉",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u-10179\\u-9143 }"
+              },
+              "BTTUUID": "A95DE089-3C80-5136-BEB1-009D32F5D676",
+              "BTTTriggerParentUUID": "6CA75642-D9FE-545B-BFA5-E0882CCF1428"
+            }
+          ],
+          "BTTUUID": "6CA75642-D9FE-545B-BFA5-E0882CCF1428",
+          "BTTOrder": 11
+        },
+        {
+          "BTTTriggerType": 0,
+          "BTTTriggerClass": "BTTTriggerTypeKeyboardShortcut",
+          "BTTTriggerOnDown": 1,
+          "BTTEnabled": 1,
+          "BTTAutoAdaptToKeyboardLayout": 0,
+          "BTTShortcutKeyCode": 50,
+          "BTTShortcutModifierKeys": 393216,
+          "BTTShortcutAdvancedModifierKeys": "401410",
+          "BTTAdditionalConfiguration": "401410",
+          "BTTTriggerNotes": "Knob.1 Layers · two backticks → ⸺",
+          "BTTActionsToExecute": [
+            {
+              "BTTIsPureAction": true,
+              "BTTPredefinedActionType": 118,
+              "BTTAdditionalActionData": {
+                "BTTActionTextToPaste": "{\\rtf1\\ansi\\ansicpg1252\\uc0 \\u11834 }"
+              },
+              "BTTUUID": "C110B1B3-BAD5-5175-B7A7-03C89873B639",
+              "BTTTriggerParentUUID": "E0F38AD6-6C3B-5912-9D07-BCACD8283A24"
+            }
+          ],
+          "BTTUUID": "E0F38AD6-6C3B-5912-9D07-BCACD8283A24",
+          "BTTOrder": 12
+        }
+      ]
+    }
+  ],
+  "BTTPresetSnapAreas": []
+}

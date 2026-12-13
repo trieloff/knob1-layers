@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#ecebe7">
+  <meta name="description" content="Explore a 78-key Work Louder Knob.1 in 3D with a custom macOS Dvorak layout, number pad, mouse and emoji modes.">
+  <title>Knob.1 Layers · Interactive Dvorak keyboard for Mac</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23f55920'/%3E%3Cpath d='M9 10v12m12-12L10 19m6-4 7 7' stroke='white' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./viewer.css">
+</head>
+<body>
+  <main>
+    <canvas id="model" aria-label="Interactive Knob.1 keyboard. Drag to rotate, scroll to zoom, or use the controls. Click either FP key to switch layers. Double-tap B for Emoji." tabindex="0"></canvas>
+    <div id="loading" role="status"><span>Building keyboard…</span></div>
+    <header>
+      <div class="identity">
+        <div class="brand">
+          <svg width="26" height="16" viewBox="0 0 26 16" aria-hidden="true"><path d="M1 3.5v5m4-7V12m4-7v9.5m4-12V11m4-6v9.5m4-13V12m4-8.5v5"/></svg>
+          Work Louder · Independent firmware
+        </div>
+        <div class="title">
+          <h1>Knob<span>.</span>1</h1>
+          <div class="spec"><strong>macOS Dvorak</strong><span>ANSI · 78 keys</span></div>
+        </div>
+      </div>
+      <div class="actions">
+        <button id="sound" class="plate icon" aria-label="Key sounds" aria-pressed="true">
+          <svg viewBox="0 0 24 24"><path d="M3 9h4l5-4v14l-5-4H3z"/><path class="waves" d="M16 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14"/><path class="silent" d="m16 10 5 5m0-5-5 5"/></svg>
+        </button>
+        <div class="tool-group plate">
+          <button id="out" class="icon" title="Zoom out (−)" aria-label="Zoom out"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+          <button id="in" class="icon" title="Zoom in (+)" aria-label="Zoom in"><svg viewBox="0 0 24 24"><path d="M5 12h14M12 5v14"/></svg></button>
+          <span class="divider"></span>
+          <button id="top" title="Switch to top view (T)" aria-label="Top view">
+            <svg id="flat-icon" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M7 9h10m-10 3h10m-7 3h4"/></svg>
+            <svg id="cube-icon" hidden viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5M12 12v10"/></svg>
+            <span>Top view</span>
+          </button>
+        </div>
+        <button id="reset" class="plate" title="Reset view and layer (R)" aria-label="Reset view and layer">
+          <svg viewBox="0 0 24 24"><path d="M3.5 10a8.6 8.6 0 1 1 1.7 7M3.5 4v6h6"/></svg><span>Reset</span>
+        </button>
+        <button id="mobile-guide" class="plate icon" aria-label="Key guide" data-guide><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9v.4"/></svg></button>
+        <button id="install" aria-label="Install Layers" title="Install Layers and BetterTouchTool shortcuts" aria-haspopup="dialog">
+          <svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>Install</span>
+        </button>
+      </div>
+    </header>
+    <footer>
+      <div class="gestures">
+        <span><svg viewBox="0 0 24 24"><path d="M6.5 17C3.7 16 2 14.5 2 12c0-3.1 4.5-5.5 10-5.5s10 2.4 10 5.5c0 3-4.3 5.4-9.6 5.5m3.3 3.1-3.6-3.1 3.6-3.3"/></svg>Drag to rotate</span>
+        <span><svg viewBox="0 0 24 24"><rect x="5.6" y="2" width="12.8" height="20" rx="6.4"/><path d="M12 6v4"/></svg><span id="zoom-hint">Scroll to zoom</span></span>
+      </div>
+      <div class="selector">
+        <div class="plate layers" role="group" aria-label="Keyboard layer">
+          <button data-layer="base" aria-pressed="true" title="Dvorak (1)">
+            <svg viewBox="0 0 24 24"><rect x="1.7" y="4.7" width="20.6" height="14.6" rx="3"/><path d="M5.5 9h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M5.5 12h.1m4.2 0h.1m4.2 0h.1m4.2 0h.1M8 15.5h8"/></svg>Dvorak
+          </button>
+          <button data-layer="num" aria-pressed="false" title="Numpad · Left FP (2)">
+            <svg viewBox="0 0 24 24" class="digits"><path d="M5 4.8h.1m6.9 0h.1m6.9 0h.1M5 12h.1m6.9 0h.1m6.9 0h.1M5 19.2h.1m6.9 0h.1m6.9 0h.1"/></svg>Numpad
+          </button>
+          <button data-layer="mouse" aria-pressed="false" title="Mouse · Right FP (3)">
+            <svg viewBox="0 0 24 24"><rect x="5" y="1.8" width="14" height="20.4" rx="7"/><path d="M12 6v4"/></svg>Mouse
+          </button>
+          <button data-layer="emoji" aria-pressed="false" title="Emoji · Double-tap B (4)">
+            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M8 14a4.8 4.8 0 0 0 8 0M8.8 9.3V10m6.4-.7V10"/></svg>Emoji
+          </button>
+        </div>
+        <p id="hint" aria-live="polite"></p>
+      </div>
+      <button id="guide" data-guide aria-label="Key guide">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9.3"/><path d="M9.5 9a2.5 2.5 0 0 1 5 .4c0 2.1-2.5 1.9-2.5 4m0 3.3v.1"/></svg>Key guide
+      </button>
+    </footer>
+    <aside id="tip" hidden><strong></strong><span></span></aside>
+    <dialog id="install-guide" aria-labelledby="install-title">
+      <div class="guide-head">
+        <div><small>Knob.1 Layers / 0.2.18</small><h2 id="install-title">Install Layers</h2></div>
+        <button id="install-close" class="icon" aria-label="Close installation guide"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
+      </div>
+      <div class="install-body">
+        <p>Independent firmware for the 78-key ANSI Work Louder Knob.1. Use macOS Dvorak. Click a key in the demo to hear the actual keyboard before you install anything.</p>
+        <section>
+          <h3>01 &nbsp; Check your keyboard</h3>
+          <p>Tested on one ESP32-S3 board with Work Louder 0.6.0. Keep a second keyboard available. Charging is manual and experimental. Read the recovery steps first.</p>
+          <a href="https://github.com/trieloff/knob1-layers/blob/main/INSTALL.md" target="_blank" rel="noopener">Installation and recovery guide ↗</a>
+        </section>
+        <section>
+          <h3>02 &nbsp; Back up and install</h3>
+          <p>Quit Input. Follow the guide to verify the stock image, back up your board, and write only the application over USB. Never load the Layers binary into Input.</p>
+          <a href="https://github.com/trieloff/knob1-layers/releases/tag/v0.2.18" target="_blank" rel="noopener">Get firmware 0.2.18 ↗</a>
+        </section>
+        <section>
+          <h3>03 &nbsp; Add the Mac shortcuts</h3>
+          <p>Open the preset in <a href="https://folivora.ai/" target="_blank" rel="noopener">BetterTouchTool</a> and enable it alongside your current presets. It adds 12 emoji and the two-em dash. Skip this import if you already installed those rules.</p>
+          <a class="download" href="./Knob1-Layers.bttpreset" download="Knob1-Layers.bttpreset">Download BetterTouchTool preset ↓</a>
+        </section>
+        <section>
+          <h3>04 &nbsp; Try it in TextEdit</h3>
+          <p>Tap B twice, then S for 🧵. Press Space to exit silently. Hold B from the base layer for the native Mac picker. If the shortcut stops working on every keyboard, save any active recording and quit QuickTime Player.</p>
+          <a href="https://github.com/trieloff/knob1-layers" target="_blank" rel="noopener">Source and keymap on GitHub ↗</a>
+        </section>
+      </div>
+    </dialog>
+    <dialog id="guidebook" aria-labelledby="guide-title">
+      <div class="guide-head">
+        <div><small>Knob.1 / macOS Dvorak</small><h2 id="guide-title">Key guide</h2></div>
+        <button id="close" class="icon" aria-label="Close guide"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
+      </div>
+      <div class="guide-body">
+        <div role="group" aria-label="Preview layer" id="guide-tabs">
+          <button data-layer="base">Dvorak</button><button data-layer="num">Numpad</button><button data-layer="mouse">Mouse</button><button data-layer="emoji">Emoji</button>
+        </div>
+        <div class="guide-content">
+          <figure><img id="preview" alt="Keyboard display" width="100" height="310"><figcaption>Display preview</figcaption></figure>
+          <section data-page="base">
+            <h3>Reading the caps</h3>
+            <p>Orange letters show the Dvorak output. The original homing keys <b>F</b> and <b>J</b> type <b>U</b> and <b>H</b>. The displaced U and H caps type F and J.</p>
+            <h3>Home row</h3>
+            <p>Hold A O E U for Control, Option, Command and Shift. Hold H T N S for Shift, Command, Option and Control.</p>
+            <p>The right Alt cap sends Control.</p>
+            <h3>Double taps</h3>
+            <div class="pairs">
+              <span><kbd>A</kbd> ä</span><span><kbd>O</kbd> ö</span><span><kbd>E</kbd> €</span><span><kbd>U</kbd> ü</span>
+              <span><kbd>'</kbd> «</span><span><kbd>,</kbd> »</span><span><kbd>.</kbd> …</span><span><kbd>-</kbd> —</span>
+            </div>
+            <p>Tap grave twice without Shift (<b>&#96;&#96;</b>) for <b>⸺</b> via BetterTouchTool. Shift + grave types&nbsp;<b>~</b>.</p>
+            <p>Double-tap <b>B</b> for Emoji. Hold B for the emoji palette (Control + Command + Space).</p>
+            <h3>Two dials</h3>
+            <p>The upper dial adjusts volume. The lower dial handles undo and redo. Drag a dial to preview it.</p>
+          </section>
+          <section data-page="num" hidden>
+            <h3>Left FP</h3>
+            <p>Click to latch the number pad in this viewer or hold to preview it. On the keyboard, hold left FP. Release to return to the previous layer.</p>
+            <h3>Find 5 by touch</h3>
+            <p>The right bump, on the J cap, is <b>H → 5</b>. The small letters under the digits show the Dvorak positions. <b>Space</b> types <b>0</b>.</p>
+            <h3>16 illuminated keys</h3>
+            <p>The amber columns contain the operators and decimal point. F10, F11 and F12 still handle Pair, Link and USB while unlit.</p>
+          </section>
+          <section data-page="mouse" hidden>
+            <h3>Right FP</h3>
+            <p>Tap once for mouse mode and again to exit. Hold the arrows to move, or combine adjacent arrows for diagonals. Use <b>;</b> for left click and <b>Q</b> for right click.</p>
+            <h3>Device slots</h3>
+            <p><b>F1</b> &nbsp; Mac<br><b>F2</b> &nbsp; Vision Pro<br><b>F3</b> &nbsp; iPhone / iPad</p>
+            <h3>Other controls</h3>
+            <p><b>F9</b> &nbsp; Charge<br><b>F10</b> &nbsp; Pair<br><b>F11</b> &nbsp; Link<br><b>F12</b> &nbsp; USB</p>
+          </section>
+          <section data-page="emoji" hidden>
+            <h3>Double-tap B</h3>
+            <p>From Dvorak, tap <b>B</b> twice quickly, just left of M. Hold B on the keyboard to open the emoji palette with Control + Command + Space.</p>
+            <h3>12 violet keys</h3>
+            <div class="pairs" id="emoji-map"></div>
+            <p>Use the printed F and J bumps for <b>U</b> and <b>H</b>. Tap any violet key as often as you like.</p>
+            <h3>Return to Dvorak</h3>
+            <p>Press any other key to exit. That first press only closes Emoji.</p>
+          </section>
+        </div>
+        <p class="note">Select a key to inspect it. Drag to rotate, scroll or pinch to zoom, and right-drag or use two fingers to pan. Press 1–4 to change layers, T for the other view and R to reset. All device controls and display values are simulated.</p>
+      </div>
+    </dialog>
+  </main>
+  <script defer src="./viewer.js"></script>
+</body>
+</html>

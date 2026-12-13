@@ -1,0 +1,27 @@
+# Knob.1 Layers
+
+[Try the 3D keyboard](https://trieloff.github.io/knob1-layers/) · [Install and recover](INSTALL.md) · [Firmware 0.2.18](https://github.com/trieloff/knob1-layers/releases/tag/v0.2.18) · [BetterTouchTool preset](https://github.com/trieloff/knob1-layers/releases/download/v0.2.18/Knob1-Layers.bttpreset)
+
+An independent firmware and interactive guide for the ANSI Work Louder Knob.1 on macOS Dvorak. Click the keys to hear recorded press and release sounds. Rotate the model, turn the dials or open the guide to inspect a layer. The browser demo runs locally without a connected keyboard.
+
+[![Dvorak keyboard with the violet Emoji layer active](Knob1-3D/preview.png)](https://trieloff.github.io/knob1-layers/)
+
+| Gesture on the keyboard | Result |
+| --- | --- |
+| Tap A O E U or H T N S | Dvorak letters. Hold for home-row modifiers |
+| Hold left FP | Number pad with 5 on the right homing bump, six operators and Space for 0 |
+| Tap right FP | Mouse mode with arrow movement, ; and Q buttons, and three Bluetooth slots |
+| Tap B twice | Emoji mode. Try S for 🧵, arrows for pointing hands, any unmapped key to exit |
+| Hold B | Native Mac emoji palette |
+| Double-tap a vowel or punctuation | ä ö ü € ⸺ « » … — |
+
+**Experimental hardware support.** The application targets one tested ESP32-S3 board with the stock 0.6.0 layout. Charging requires supervision. Check [compatibility, backup and recovery](INSTALL.md) before installing. This project is independent of Work Louder.
+
+## Explore the source
+
+- [Firmware and layout](Knob1/README.md) with [matrix logic](Knob1/KnobUSB/Engine.h), [display](Knob1/KnobUSB/Dashboard.h) and [tests](Knob1/tests/)
+- [3D viewer](Knob1-3D/README.md) with 78 interactive keys, four layers, 11 recorded sound pairs, desktop and touch controls, and a standalone HTML build
+- [Mac mappings](Knob1/emoji/keys.json) and a [text-only preset generator](Knob1/emoji/preset.py)
+- [Optional bb status plugin](Knob1/bb-plugin-knobstatus/README.md) for a live model name and context gauge
+
+Run `./Knob1/test.sh` for the firmware logic tests. Run `./publish.sh` to rebuild the GitHub Pages files under `docs/`. The latter requires Python 3, Node.js and npm. The site uses Three.js, Inter and Noto Emoji artwork. See [notices](docs/licenses.txt).
