@@ -13,7 +13,7 @@ from serial.tools import list_ports
 BASE = 0x10000
 SIZE = 0x1000000
 STOCK_HASH = "30507e507ed151e21e736a9a582dbfa2f23d940c2bc489b67f40d7b7cd29d66d"
-LAYERS_HASH = "d48d1796aa17353df1ea36fdfd2deafb54ea6a624d7ceb9f9ef6851f146a16c5"
+LAYERS_HASH = "6dac69763433f7c3beac5248586abed576119db65bad6879be50f0e8f4778054"
 
 
 def check(ok, reason):

@@ -1,6 +1,6 @@
 # A virtual Knob.1
 
-The [viewer](https://trieloff.github.io/knob1-layers/) automatically boots Layers 0.2.24. The first boot downloads about 1.4 MB for the emulator. Choose **Stop firmware** or open the [instant preview](https://trieloff.github.io/knob1-layers/#preview) for a lighter version. The emulator works without a keyboard, WebUSB permissions, a server process on your Mac or BetterTouchTool.
+The [viewer](https://trieloff.github.io/knob1-layers/) automatically boots Layers 0.2.25. The first boot downloads about 1.4 MB for the emulator. Choose **Stop firmware** or open the [instant preview](https://trieloff.github.io/knob1-layers/#preview) for a lighter version. The emulator works without a keyboard, WebUSB permissions, a server process on your Mac or BetterTouchTool.
 
 1. Click left FP, then the J cap. Expect **5** and a keyboard HID report containing `22`. Click left FP to release it.
 2. Double-click B, then tap A. Expect **⌃⇧F13 · 😉**. The guest sends the shortcut. The host preview annotates it with the matching BetterTouchTool emoji. Tap Space to exit.
@@ -10,7 +10,7 @@ The [viewer](https://trieloff.github.io/knob1-layers/) automatically boots Layer
 
 ## What executes
 
-The browser compiles a WebAssembly build of [esp32sim](https://github.com/mikroverk/esp32sim/tree/09d6678441d15be65fe33c1a1f292c8996dc0d6a) in a dedicated worker. Its two Xtensa LX7 cores execute the ESP32-S3 guest instructions. Cold boot starts at the [Espressif ROM](https://github.com/espressif/esp-rom-elfs/releases/tag/20260528), loads the second-stage bootloader, reads the partition table and starts the [unchanged application](https://github.com/trieloff/knob1-layers/releases/tag/v0.2.24). Its SHA-256 is `d48d1796aa17353df1ea36fdfd2deafb54ea6a624d7ceb9f9ef6851f146a16c5`. The build verifies it before inclusion and the browser test checks the same bytes inside the compiled module.
+The browser compiles a WebAssembly build of [esp32sim](https://github.com/mikroverk/esp32sim/tree/09d6678441d15be65fe33c1a1f292c8996dc0d6a) in a dedicated worker. Its two Xtensa LX7 cores execute the ESP32-S3 guest instructions. Cold boot starts at the [Espressif ROM](https://github.com/espressif/esp-rom-elfs/releases/tag/20260528), loads the second-stage bootloader, reads the partition table and starts the [unchanged application](https://github.com/trieloff/knob1-layers/releases/tag/v0.2.25). Its SHA-256 is `6dac69763433f7c3beac5248586abed576119db65bad6879be50f0e8f4778054`. The build verifies it before inclusion and the browser test checks the same bytes inside the compiled module.
 
 The emulated 16 MiB flash starts blank except for the toolchain bootloader at 0, the partition table at 0x8000 and the public application at 0x10000. It contains no vendor firmware dump, device backup, pairing data or persistent settings.
 

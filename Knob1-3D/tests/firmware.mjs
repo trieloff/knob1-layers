@@ -7,12 +7,12 @@ import { serve } from '../serve.mjs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
-const appHash = 'd48d1796aa17353df1ea36fdfd2deafb54ea6a624d7ceb9f9ef6851f146a16c5';
+const appHash = '6dac69763433f7c3beac5248586abed576119db65bad6879be50f0e8f4778054';
 const code = gunzipSync(await readFile('dist/esp32s3.wasm.gz'));
 const header = code.indexOf(Buffer.from('e907024fb05c3740ee00000009000000', 'hex'));
 assert.ok(header >= 0);
-assert.equal(createHash('sha256').update(code.subarray(header, header+708656)).digest('hex'), appHash);
-console.log('Verified embedded 0.2.24 release');
+assert.equal(createHash('sha256').update(code.subarray(header, header+710496)).digest('hex'), appHash);
+console.log('Verified embedded 0.2.25 release');
 const server = process.env.SITE ? null : await serve();
 const site = process.env.SITE || 'http://127.0.0.1:' + server.address().port + '/';
 const browser = await chromium.launch({channel:'chrome', args:['--enable-unsafe-swiftshader','--disable-background-networking']});
@@ -63,7 +63,7 @@ try {
   assert.equal(page.url(), site);
   assert.match(await page.title(), /Knob\.1 Layers/);
   console.log(page.url(), await page.title());
-  await wait('#signal','ESP32-S3 · 0.2.24');
+  await wait('#signal','ESP32-S3 · 0.2.25');
   assert.equal(await page.locator('#firmware').getAttribute('aria-pressed'), 'true');
   assert.equal(await page.locator('#loading').isVisible(), false);
   assert.equal(await page.locator('dialog[open]').count(), 0);
@@ -124,7 +124,7 @@ try {
   assert.match(await page.locator('#preview').getAttribute('src'),/base.png/);
   await page.setViewportSize({width:390,height:844});
   await page.reload();
-  await wait('#signal','ESP32-S3 · 0.2.24');
+  await wait('#signal','ESP32-S3 · 0.2.25');
   await button('emoji');
   await layer('emoji');
   await shot('Running-Mobile');
@@ -154,7 +154,7 @@ try {
     await layer('num');
     await display('num');
     await page.goto(pathToFileURL(resolve('Knob1-offline.html')).href);
-    await wait('#signal','ESP32-S3 · 0.2.24');
+    await wait('#signal','ESP32-S3 · 0.2.25');
     await button('num');
     await layer('num');
   }

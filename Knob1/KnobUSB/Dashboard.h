@@ -36,6 +36,7 @@ struct Dashboard {
     charging::State charge=charging::off;
     bool checked=false,offPage=false;
     int chargeWhy=0,chargeLeft=0;
+    unsigned chargeCode=0,chargeLimit=0,codeSeconds=0;
 };
 
 namespace screen {
@@ -261,11 +262,26 @@ struct Canvas : Artwork {
             }
         }
     }
+    void confirmCharge(const Dashboard& d) {
+        char text[20];
+        label(58,"USB CHARGE",amber);
+        snprintf(text,sizeof text,"%u%%",d.chargeLimit);
+        label(80,text,white,2);
+        label(112,"CODE FOR MAC",muted);
+        roundBox(10,130,80,38,7,mix(black,amber,65),panel);
+        snprintf(text,sizeof text,"%06u",d.chargeCode);
+        label(142,text,white,2);
+        snprintf(text,sizeof text,"%u S",d.codeSeconds);
+        label(184,text,amber);
+        label(213,"STAY NEARBY",white);
+        label(247,"F9 CANCEL",muted);
+    }
     void draw(const Dashboard& d) {
         clear();
         if (d.sleep) return;
         battery(d);
-        if (d.offPage) offGuide(d);
+        if (d.chargeCode && d.charge==charging::off) confirmCharge(d);
+        else if (d.offPage) offGuide(d);
         else if (d.switching || (d.radio!=RADIO_OFF && d.radio!=RADIO_LINK) ||
                  (d.linked && d.layer==knob::Layer::base)) bluetoothGuide(d);
         else if (d.layer==knob::Layer::emoji) emojiGuide();

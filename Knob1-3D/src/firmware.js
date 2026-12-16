@@ -103,7 +103,7 @@ export class Firmware {
     if (!this.ready) {
       this.ready = true;
       $('#machine-info').hidden = false;
-      label.textContent = 'ESP32-S3 · 0.2.24';
+      label.textContent = 'ESP32-S3 · 0.2.25';
       packet.textContent = 'Click a key for USB output';
     }
     $('#processor').textContent = (insns / 1e6).toFixed(1) + 'M instructions · LCD frame ' + frame;

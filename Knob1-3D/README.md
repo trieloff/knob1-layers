@@ -14,9 +14,9 @@ Run `npm ci` and `npm run build` in this directory to create the following files
 
 ## Boot the firmware
 
-The [viewer](https://trieloff.github.io/knob1-layers/) automatically boots the public 0.2.24 release in a virtual ESP32-S3. Press a key to inspect the last nonzero USB report. Click the LCD to see the live frame or send an example bb context percentage. The layer buttons operate the emulated switches. Stop the worker to return to the instant preview.
+The [viewer](https://trieloff.github.io/knob1-layers/) automatically boots the public 0.2.25 release in a virtual ESP32-S3. Press a key to inspect the last nonzero USB report. Click the LCD to see the live frame or send an example bb context percentage. The layer buttons operate the emulated switches. Stop the worker to return to the instant preview.
 
-The [standalone HTML file](https://github.com/trieloff/knob1-layers/releases/download/v0.2.24/Knob1-offline.html) boots the same binary offline. Open the [lightweight preview](https://trieloff.github.io/knob1-layers/#preview) to skip the emulator download. See [the emulator guide](emulator/README.md) for what the board models, timings and rebuild instructions.
+The [standalone HTML file](https://github.com/trieloff/knob1-layers/releases/download/v0.2.25/Knob1-offline.html) boots the same binary offline. Open the [lightweight preview](https://trieloff.github.io/knob1-layers/#preview) to skip the emulator download. See [the emulator guide](emulator/README.md) for what the board models, timings and rebuild instructions.
 
 ## Use the model
 

@@ -107,6 +107,8 @@ async function installation(page, screenshot) {
   await page.locator('#install-guide').waitFor({state:'visible'});
   assert.equal(await page.locator('#install-title').innerText(), 'Install Layers');
   assert.equal(await page.locator('#install-guide a[href$="/bb-plugin-knobstatus"]').count(), 1);
+  assert.equal(await page.locator('#install-guide a[href$="/charge.py"]').count(), 1);
+  assert.equal(await page.locator('#install-guide a[href$="#5-charge-from-a-mac"]').count(), 1);
   await snap(page, screenshot);
   const [download] = await Promise.all([
     page.waitForEvent('download'), page.locator('.download').click(),

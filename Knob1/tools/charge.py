@@ -1,15 +1,18 @@
 """Read Knob.1 temperatures or supervise one opted-in USB charge. No automatic retries."""
 import argparse
+from getpass import getpass
 import json
 import re
+import secrets
+import sys
 import time
 from pathlib import Path
 
 import serial
 from serial.tools import list_ports
 
-CURRENT = b"KnobUSB 0.2.24 "
-TRACE_FIRMWARE = (b"KnobUSB 0.2.23 ", CURRENT)
+CURRENT = b"KnobUSB 0.2.25 "
+TRACE_FIRMWARE = (b"KnobUSB 0.2.23 ", b"KnobUSB 0.2.24 ", CURRENT)
 
 
 def require(ok, message):
@@ -20,11 +23,11 @@ def require(ok, message):
 def device(serial_number):
     ports = [p for p in list_ports.comports()
              if (p.vid, p.pid) == (0x303a, 2)
-             and p.serial_number == serial_number
+             and (serial_number is None or p.serial_number == serial_number)
              and p.product == "Knob USB development keyboard"
              and p.manufacturer == "Local prototype"
              and p.device.startswith("/dev/cu.usbmodem")]
-    require(len(ports) == 1, "Expected exactly one matching Knob.1")
+    require(len(ports) == 1, "Connect one Layers keyboard in USB mode or select it with --serial")
     return ports[0].device
 
 
@@ -223,12 +226,57 @@ def supervise(port, token, target=80, trace_path=None):
         report_stop(port, status)
 
 
+def authorize(port, target):
+    """Request a single short-lived grant. The six digits are never read from USB."""
+    require(target in (80, 90), "Unsupported charge limit")
+    status = query(port, prefix=CURRENT)
+    require(status.get("hostAuth") == "code" and status["charge"] == "disabled"
+            and status["wired"] == status["inputs"] == status["lcd"] == "1",
+            "Expected an idle USB keyboard running the public 0.2.25 release")
+    require(status["pre"] == "-1" or (status["pre"] == "0" and status["hostLimit"] == str(target)),
+            "Prior check failed or used a different ceiling")
+    token = secrets.token_hex(16).encode()
+    answer = query(port, f"@ASK{target} ".encode() + token + b"\n", b"Confirm ")
+    require(answer.get("limit") == str(target), "Confirmation unavailable. Check USB mode and the display.")
+    try:
+        print("Stay with the keyboard on a hard surface. The sensor measures the charger chip only.\n"
+              "Continue only if the keyboard is cool and undamaged. Press Control+C to cancel.", flush=True)
+        code = getpass(f"Enter the six digits on the Knob.1 showing {target}% within 60 seconds: ")
+        require(re.fullmatch(r"[0-9]{6}", code), "Expected six digits")
+        result = query(port, b"@CONFIRM " + code.encode() + b" " + token + b"\n", b"Approved ")
+        require(result.get("limit") == str(target), "Code rejected, cancelled or expired")
+        return token
+    except BaseException:
+        port.write(b"@STOP\n")
+        raise
+
+
+def run_session(port, args):
+    if args.header:
+        require(args.header.is_file(), "Expected the private build header")
+        match = re.fullmatch(rb'#define KNOB_SESSION_TOKEN "([a-f0-9]{32})"', args.header.read_bytes().strip())
+        require(match, "Invalid local build header")
+        token = match.group(1)
+    else:
+        require(sys.stdin.isatty(), "Run in an interactive terminal to confirm on the keyboard")
+        token = authorize(port, args.target)
+    try:
+        probe(port, token, args.target)
+    except BaseException:
+        port.write(b"@STOP\n")
+        raise
+    if args.action == "supervise":
+        supervise(port, token, args.target, args.trace)
+    elif not args.header:
+        port.write(b"@STOP\n")  # Revoke the grant after a probe-only request.
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("action", choices=["temperature", "probe", "supervise", "stop", "trace"])
     parser.add_argument("--trace", type=Path, help="New JSON file for the frozen history")
     parser.add_argument("--samples", type=int, help="Temperature readings, two seconds apart (1–300)")
-    parser.add_argument("--serial", required=True, help="USB serial number of the target board")
+    parser.add_argument("--serial", help="USB serial number, required if multiple Layers boards are connected")
     parser.add_argument("--header", type=Path, help="Private header from the local build")
     parser.add_argument("--target", type=int, choices=(80, 90), default=80,
                         help="Reported charge ceiling for this session (default 80%%)")
@@ -249,14 +297,13 @@ def main():
             query(port)
             verify_stop(port)
             return
-        require(args.header and args.header.is_file(), "Expected the private build header")
-        match = re.fullmatch(rb'#define KNOB_SESSION_TOKEN "([a-f0-9]{32})"', args.header.read_bytes().strip())
-        require(match, "Invalid local build header")
-        token = match.group(1)
-        probe(port, token, args.target)
-        if args.action == "supervise":
-            supervise(port, token, args.target)
+        run_session(port, args)
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        sys.exit("Interrupted. Check that the charge countdown has stopped.")
+    except (RuntimeError, serial.SerialException) as error:
+        sys.exit(str(error))

@@ -23,9 +23,9 @@ check c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd roms/esp3
 if [ -n "$candidate" ]; then
     cp "$candidate" "$app"
 else
-    curl -fsSL "https://github.com/trieloff/knob1-layers/releases/download/v0.2.24/$app" -o "$app"
+    curl -fsSL "https://github.com/trieloff/knob1-layers/releases/download/v0.2.25/$app" -o "$app"
 fi
-check d48d1796aa17353df1ea36fdfd2deafb54ea6a624d7ceb9f9ef6851f146a16c5 "$app"
+check 6dac69763433f7c3beac5248586abed576119db65bad6879be50f0e8f4778054 "$app"
 
 # Arduino supplies the generic secondary bootloader and partition table.
 # Discard the rebuilt application. Only the verified release above is embedded.

@@ -2,7 +2,7 @@
 
 Independent firmware for this ANSI Knob.1 with the **macOS Dvorak** input source. Physical F and J retain the homing bumps and type U and H. Start with the switch on and keep the keys released for about five seconds during startup.
 
-**Charging is experimental.** The public 0.2.24 release uses the manual controls below. The private 0.2.24 development build also supports a [Mac-supervised session](#mac-supervised-session). See [Supervised charging](#supervised-charging) before using it. Read the [installation and recovery guide](../INSTALL.md) before flashing. Keep Input closed while using Layers. The release application binary belongs at `0x10000` and is unsuitable for Input’s merged-image updater.
+**Charging is experimental.** The public 0.2.25 release supports both [Mac-supervised sessions](#mac-supervised-session) and manual control with F9. See [Supervised charging](#supervised-charging) before using it. Read the [installation and recovery guide](../INSTALL.md) before flashing. Keep Input closed while using Layers. The release application binary belongs at `0x10000` and is unsuitable for Input’s merged-image updater.
 
 ![Main, mouse, numpad and Bluetooth screens](screens.png)
 
@@ -97,12 +97,14 @@ This is experimental BLE HID. It uses authenticated encrypted reports, a separat
 
 Use the tested USB-C to USB-C connection to the awake Mac. Leave the cable connected. USB keeps the controller running even with the switch OFF. In that position the firmware blocks normal typing and shows the battery and charging controls. Neither plugging in nor flipping the switch starts a charge.
 
+For a [Mac-supervised session](#mac-supervised-session), skip the button sequence. The following steps apply to manual charging.
+
 | Switch | Start a test or session | Stop early |
 |---|---|---|
-| ON | Tap **right FP** to enter mouse mode. Hold **F9** for two seconds and release. | Tap **F9** in mouse mode. If typing, enter mouse mode first. |
+| ON | Tap **right FP** to enter mouse mode. Hold **F9** for two seconds and release. | Tap **F9** in any layer while charging. |
 | OFF | Wait for **OFF**. Hold **right FP**, add **F9**, hold both for two seconds and release. | Tap **F9** on the OFF screen. |
 
-1. The first start after each boot checks the power source for three seconds, then runs a **30-second test**. Watch the **TEST** countdown. At the end, charging stops. The **60 MIN SESSION** or **HOLD F9 60MIN** prompt means the next session is available. Only a countdown indicates active charging.
+1. The first start after each boot checks the power source for three seconds, then runs a **30-second test**. Watch the **TEST** countdown. At the end, charging stops. The **60 MIN SESSION** or **HOLD F9 60MIN** prompt means the next session is available. The code entry countdown is separate and runs with charging disabled.
 2. Repeat the start gesture for up to **60 minutes** under supervision. Tap right FP to leave mouse mode if you want to type. Changing the power switch with USB still connected can leave the charge running.
 3. Charging stops at **80%** reported charge or **4.10 V**, whichever comes first. Disconnecting USB, host suspend and changing Bluetooth slots also end a session. There is no automatic restart. If **CHG ERROR** appears, record the error number and investigate before retrying. Do not bypass these checks.
 
@@ -112,17 +114,18 @@ The firmware leaves the original 1.05 A battery charge target, 4.20 V charger se
 
 **Verified on this keyboard.** On 13 December 2026, Layers 0.2.14 passed a supervised 30-second test. The test started with the switch OFF and continued when switched ON. USB input became ready again. The gauge reported about 1.07 A into the battery while charging. At 30 seconds the chip temperature was 32.4 °C. The charge pin then went low, live battery current returned to 0 mA and the original watchdog setting was restored. The next session ran for 27 minutes and 39 seconds until the measured voltage reached 4.10 V under load. The gauge rose from 16.6% to 34.1%. The charger stopped, the enable pin went low and live battery current returned to zero. The charge percentage can settle slightly lower afterward. Those 0.2.14 sessions did not reach the 60-minute timer or the 80% limit. The charging guard is unchanged in 0.2.18.
 
-USB diagnostics include the most recent charge decision in RAM with `@SAMPLE`, a fixed register list with `@POWER`, a once-per-boot check with the enable pin held low using `@CHECKPOWER`, and a stop request with `@STOP`. Terminate each command with a newline. The public 0.2.24 release has no serial charge-start command. A status query with `?` reports state, error number, time remaining in seconds for the test or minutes for a session, and the test result. The `ma` field retains the last battery current sample used for a charge decision. Use `@POWER` for the live reading after shutdown.
+USB diagnostics include the most recent charge decision in RAM with `@SAMPLE`, a fixed register list with `@POWER`, a once-per-boot check with the enable pin held low using `@CHECKPOWER`, and a stop request with `@STOP`. Terminate each command with a newline. Use the [Mac monitor](tools/charge.py) for USB sessions. Running `@CHECKPOWER` independently consumes the preflight check for this boot. A status query with `?` reports state, error number, time remaining in seconds for the test or minutes for a session, and the test result. The `ma` field retains the last battery current sample used for a charge decision. Use `@POWER` for the live reading after shutdown.
 
 ### Mac-supervised session
 
-**Local 0.2.23 and 0.2.24 development builds.** The Mac can initiate one supervised session per boot without entering mouse mode or holding F9. Stay with the keyboard and follow the precautions above. A Mac heartbeat only indicates that the monitor is running. It cannot detect battery damage or cell temperature.
+**Available in public 0.2.25.** Follow the [Mac charging instructions](../INSTALL.md#5-charge-from-a-mac). The Mac can initiate one supervised session per boot without entering mouse mode or holding F9. Stay with the keyboard and follow the precautions above. A Mac heartbeat only indicates that the monitor is running. It cannot detect battery damage or cell temperature.
 
 For a read-only check, run `python3 tools/charge.py temperature --serial "$SERIAL" --samples 16` from the Knob1 directory with the keyboard's USB serial number in `SERIAL`. This records 16 readings over about 30 seconds in the terminal. Omit `--samples` for one reading. The command needs no private header and sends only `?` and `@POWER`. It cannot start a charge, send heartbeats or clear a fault. Run it while the USB port is free.
 
 On this board `nADCCfg` reads `0x0000`. With bit 4 clear, the MAX77972 uses the same internal sensor for `Temp` and `DieTemp`. The two readings provide no independent battery-cell measurement. See the [temperature source selection](https://www.analog.com/media/en/technical-documentation/data-sheets/max77972.pdf#page=154) and [DieTemp register](https://www.analog.com/media/en/technical-documentation/data-sheets/max77972.pdf#page=95).
 
-- The [monitor](tools/charge.py) requires a personal firmware build with a matching private header. Regular builds omit the USB start handler. Never publish the private header or its compiled image. The token prevents accidental commands and is readable by someone with the private binary.
+- The [monitor](tools/charge.py) creates a random token in memory for each request. The public firmware displays a six-digit code and the selected limit for up to 60 seconds. Confirm once in Terminal. An incorrect answer cancels the request and starts a 60-second cooldown. The approval is bound to the session token and selected limit. The monitor has 30 seconds from confirmation to complete the inhibited check and begin. This checks presence on a trusted Mac. USB serial traffic is unencrypted.
+- Running `probe` alone leaves charging disabled. A later `supervise` command requires a fresh code and the same ceiling. The previous development builds still accept their own private `--header` with this monitor. Keep those headers and binaries private.
 - The monitor checks that the gate is low, tests the watchdog and lower working voltage, and verifies restoration. The charger must hold the lower voltage setting with the gate low for three seconds before the board can enable it. The [MAX77972 working profile, pages 155–156](https://www.analog.com/media/en/technical-documentation/data-sheets/max77972.pdf#page=156) sets the room-temperature target. Only that field changes, from 4.20 V to 4.05 V in RAM. The board verifies the computed target (0xCA80) as well as the profile. It leaves input detection, current targets, temperature reductions, the battery model and nonvolatile memory unchanged. The monitor verifies that the board restores the factory settings with charging inhibited.
 - The default ceiling is **80%**. To select **90%** for one supervised session, use `--target 90` with `supervise`. If you run `probe` separately, use the same target for both commands. The firmware checks the choice before enabling charging and reports it as `hostLimit` over USB. A button start still uses 80%. The higher ceiling leaves the 4.05 V setting, current limits and timer unchanged.
 - The 30-second test automatically continues into a timed charge only after positive current and valid readings. The test counts toward the 60-minute maximum. The session stops at the selected gauge percentage, 4.10 V, a changed voltage setting, a fault, USB suspension, a lost connection or eight seconds without a heartbeat. The voltage or time limit may stop a session well below the selected percentage. There is no automatic restart.
@@ -234,4 +237,4 @@ python3 tools/verify.py /path/to/firmware_0.6.0_merged.bin /path/to/voyager.zip
 python3 tools/tune.py /path/to/original/keymap.json > stock/timing-trial.json
 ```
 
-The public 0.2.24 application SHA-256 is `d48d1796aa17353df1ea36fdfd2deafb54ea6a624d7ceb9f9ef6851f146a16c5`. Rebuilding may change the hash. Retain the original binary for comparison.
+The public 0.2.25 application SHA-256 is `6dac69763433f7c3beac5248586abed576119db65bad6879be50f0e8f4778054`. Rebuilding may change the hash. Retain the original binary for comparison.

@@ -19,6 +19,7 @@ int main(int argc,char** argv) {
     if (!strcmp(mode,"wait") || !strcmp(mode,"pair")) ui.slot=2;
     if (!strcmp(mode,"trial")) { ui.charge=charging::trial; ui.chargeLeft=28; ui.layer=knob::Layer::mouse; }
     if (!strcmp(mode,"charge")) { ui.charge=charging::running; ui.chargeLeft=57; }
+    if (!strcmp(mode,"approve")) { ui.chargeLimit=90; ui.chargeCode=123456; ui.codeSeconds=47; }
     if (!strcmp(mode,"off")) ui.offPage=true;
     if (!strcmp(mode,"offtest")) { ui.offPage=true; ui.charge=charging::trial; ui.chargeLeft=17; }
     if (!strcmp(mode,"vision")) { ui.slot=2; ui.radio=RADIO_LINK; }

@@ -48,7 +48,7 @@ async function boot(source) {
     : data; // Some hosts serve .gz with Content-Encoding already set.
   const instance = await WebAssembly.instantiate(wasm, { env: { ...jit.imports, report } });
   cpu = instance.instance.exports;
-  postMessage({ stage: 'Booting Layers 0.2.24' });
+  postMessage({ stage: 'Booting Layers 0.2.25' });
   cpu.idle(4000);
   postMessage({ stage: 'Connecting virtual USB' });
   cpu.connect();

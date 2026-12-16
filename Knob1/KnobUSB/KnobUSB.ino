@@ -6,6 +6,7 @@
 #include <USBHIDConsumerControl.h>
 #include <driver/gpio.h>
 #include <esp_timer.h>
+#include <esp_random.h>
 #include <USBCDC.h>
 #include <esp32-hal-tinyusb.h>
 #include <esp_sleep.h>
@@ -15,6 +16,7 @@
 #include <atomic>
 #include "LayerLights.h"
 #include "ChargeTrace.h"
+#include "ChargeApproval.h"
 
 #ifndef KNOB_EXPERIMENT
 #error "Use build.sh for the custom startup and the ELF checks"
@@ -107,8 +109,12 @@ std::atomic<uint32_t> hostBeat{0};
 std::atomic<unsigned> hostLimit{charging::defaultLimit};
 #ifdef KNOB_SESSION_TOKEN
 static_assert(sizeof(KNOB_SESSION_TOKEN)==33, "Private USB session token must be 32 characters");
-bool hostUsed=false,hostProbed=false;
+#define CHARGE_AUTH "header"
+#else
+#define CHARGE_AUTH "code"
 #endif
+charging::Approval approval;
+bool hostUsed=false,hostProbed=false;
 char powerSummary[448];
 constexpr int traceBase=4;
 void peripherals(void*) {
@@ -253,7 +259,9 @@ void control(int p,bool pressed,uint32_t now) {
     auto chargingNow=chargeState.load();
     if (p==knob::pos(0,9) && pressed &&
         (chargingNow==charging::checking || chargingNow==charging::trial ||
-         chargingNow==charging::running || chargeCommand.load()>0)) {
+         chargingNow==charging::running || chargeCommand.load()>0 ||
+         approval.phase==charging::Approval::waiting || approval.phase==charging::Approval::granted)) {
+        approval.cancel();
         chargeButton.edge(true,true,true,now);
         chargeCommand=-1;
         return;
@@ -465,6 +473,12 @@ void startKeyboard(void*) {
         view.checked=trialPassed.load();
         view.chargeLeft=chargeLeft.load();
         view.chargeWhy=chargeWhy.load();
+        bool hostReady=usb && !useBle.load() && panelReady.load() && inputsReady.load() &&
+                       tud_ready() && !tud_suspended() && service;
+        approval.tick(now,hostReady);
+        view.chargeCode=approval.code;
+        view.chargeLimit=approval.limit;
+        view.codeSeconds=approval.code ? 60-(now-approval.since)/1000 : 0;
         view.seconds=radio_seconds();
         if (usb && (state==RADIO_WAIT || state==RADIO_INIT || state==RADIO_VERIFY) && now-radioChanged<20000)
             view.seconds=20-(now-radioChanged)/1000;
@@ -496,7 +510,7 @@ void startKeyboard(void*) {
             char ch=char(service.read());
             if (ch=='?') {
                 length=0;
-                service.printf("KnobUSB 0.2.24 scan=%lu ready=%u armed=%u wired=%u charge=%s why=%d ma=%d left=%d passed=%d pre=%d hostLimit=%u lights=%s lcd=%u inputs=%u mv=%d soc=%d radio=%d btready=%d reason=%d subs=%u slot=%u switchOff=%d feed=%d\n",
+                service.printf("KnobUSB 0.2.25 scan=%lu ready=%u armed=%u wired=%u charge=%s why=%d ma=%d left=%d passed=%d pre=%d hostLimit=%u lights=%s lcd=%u inputs=%u mv=%d soc=%d radio=%d btready=%d reason=%d subs=%u slot=%u switchOff=%d feed=%d hostAuth=" CHARGE_AUTH "\n",
                   (unsigned long)frames,ready,armed,usb,charging::name(chargeState.load()),
                   chargeWhy.load(),chargeMa.load(),chargeLeft.load(),int(trialPassed.load()),preflight.load(),hostLimit.load(),lightState.load(),panelReady.load(),inputsReady.load(),
                   cell.load(),soc.load(),radio_state(),radio_ready(),radio_reason(),radio_subscriptions(),radio_slot(),int(offPage),view.feed.model[0]?view.feed.percent:-2);
@@ -506,29 +520,52 @@ void startKeyboard(void*) {
                 if (usb && useBle.load() && !strcmp(line,"@USB")) requestRoute(2);
                 if (usb && !strcmp(line,"@CHECKPOWER") && preflight.load()==-1 &&
                     chargeState.load()==charging::off) preflight=-2;
-                if (!strcmp(line,"@STOP")) chargeCommand=-1;
-#ifdef KNOB_SESSION_TOKEN
-                // Personal builds only. No persistent permission or automatic retry.
-                if (usb && !useBle.load() && panelReady.load() && tud_ready() && service) {
+                if (!strcmp(line,"@STOP")) { approval.cancel(); chargeCommand=-1; }
+                if (hostReady) {
+#ifndef KNOB_SESSION_TOKEN
+                    if (!strncmp(line,"@ASK80 ",7) || !strncmp(line,"@ASK90 ",7)) {
+                        unsigned target=line[4]=='9' ? charging::upperLimit : charging::defaultLimit;
+                        bool allowed=!hostUsed && !chargeCommand.load() && !chargeButton.held &&
+                            chargeState.load()==charging::off &&
+                            (preflight.load()==-1 || (hostProbed && preflight.load()==0 && hostLimit.load()==target));
+                        bool shown=allowed && approval.ask(line+7,target,now,esp_random());
+                        service.printf("Confirm limit=%u\n",shown?target:0u);
+                    }
+                    if (!strncmp(line,"@CONFIRM ",9)) {
+                        bool ok=approval.confirm(line+9,now);
+                        service.printf("Approved limit=%u\n",ok?approval.limit:0u);
+                    }
+                    bool higher=approval.matches(line,"@PROBE90 ",charging::upperLimit);
+                    bool lower=approval.matches(line,"@PROBE ",charging::defaultLimit);
+                    bool begin=hostLimit.load()==charging::upperLimit ?
+                        approval.matches(line,"@BEGIN90 ",charging::upperLimit) :
+                        approval.matches(line,"@BEGIN ",charging::defaultLimit);
+                    bool pulse=approval.pulse(line);
+#else
                     bool higher=!strcmp(line,"@PROBE90 " KNOB_SESSION_TOKEN);
-                    if ((higher || !strcmp(line,"@PROBE " KNOB_SESSION_TOKEN)) &&
+                    bool lower=!strcmp(line,"@PROBE " KNOB_SESSION_TOKEN);
+                    bool begin=!strcmp(line,hostLimit.load()==charging::upperLimit ?
+                        "@BEGIN90 " KNOB_SESSION_TOKEN : "@BEGIN " KNOB_SESSION_TOKEN);
+                    bool pulse=!strcmp(line,"@PULSE " KNOB_SESSION_TOKEN);
+#endif
+                    if ((higher || lower) && !hostUsed &&
                         chargeState.load()==charging::off && preflight.load()==-1) {
                         hostLimit=higher ? charging::upperLimit : charging::defaultLimit;
                         hostProbed=true;
                         hostBeat=now;
                         preflight=-3;
                     }
-                    const char *begin=hostLimit.load()==charging::upperLimit ?
-                        "@BEGIN90 " KNOB_SESSION_TOKEN : "@BEGIN " KNOB_SESSION_TOKEN;
-                    if (!strcmp(line,begin) && hostProbed && !hostUsed &&
+                    if (begin && hostProbed && !hostUsed &&
                         chargeState.load()==charging::off && preflight.load()==0) {
                         int idle=0;
                         hostBeat=now;
-                        if (chargeCommand.compare_exchange_strong(idle,2)) hostUsed=true;
+                        if (chargeCommand.compare_exchange_strong(idle,2)) {
+                            hostUsed=true;
+                            approval.phase=charging::Approval::live;
+                        }
                     }
-                    if (hostUsed && !strcmp(line,"@PULSE " KNOB_SESSION_TOKEN)) hostBeat=now;
+                    if (hostUsed && pulse) hostBeat=now;
                 }
-#endif
                 if (usb && !strcmp(line,"@SAMPLE") && !diagnostics.load()) diagnostics=3;
                 if (usb && !strcmp(line,"@POWER") && !diagnostics.load()) diagnostics=1;
                 int index=charging::traceIndex(line);

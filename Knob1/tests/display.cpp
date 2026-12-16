@@ -33,6 +33,11 @@ int main() {
     std::set<Ink> inks;
     for (const auto& row:frame) for (Ink c:row) inks.insert(c);
     assert(inks.size()>100);
+    d.chargeLimit=90; d.chargeCode=123456; d.codeSeconds=60;
+    compare(d);
+    d.chargeLimit=80; d.chargeCode=999999; d.codeSeconds=1;
+    compare(d);
+    d.chargeCode=0;
     for (int p=-1;p<=100;p++) { d.feed.percent=p; compare(d); }
     for (unsigned slot=1;slot<=3;slot++) {
         d.slot=slot;

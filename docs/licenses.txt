@@ -330,7 +330,7 @@ ADC coefficients copyright 2019–2024 Espressif Systems (Shanghai) CO LTD.
 The ESP32-S3 revision 0 ROM ELF from espressif/esp-rom-elfs (20260528)
 and the ESP-IDF bootloader distributed with Arduino-ESP32 3.3.11 are from
 Espressif Systems. Apache License 2.0 applies, reproduced above.
-The embedded KnobUSB application is the public Layers v0.2.24 release.
+The embedded KnobUSB application is the public Layers v0.2.25 release.
 For sources, attribution and build instructions see
 https://github.com/trieloff/knob1-layers/tree/main/Knob1-3D/emulator
 

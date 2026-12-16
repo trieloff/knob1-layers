@@ -4,6 +4,7 @@ from io import StringIO
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from types import SimpleNamespace
 import sys
 import unittest
 from unittest.mock import patch
@@ -23,7 +24,8 @@ class Port:
         self.soc = 0x21f2
         self.adc = 0
         self.reason = 0
-        self.version = "0.2.24"
+        self.version = "0.2.25"
+        self.requested = 0
         self.prot = 0
         self.trace_count = 2
         self.corrupt = None
@@ -44,6 +46,12 @@ class Port:
             self.state = "stopped"
 
     def readline(self):
+        if self.commands[-1].startswith(b"@ASK"):
+            self.requested = int(self.commands[-1][4:6])
+            return f"Confirm limit={self.requested}\n".encode()
+        if self.commands[-1].startswith(b"@CONFIRM "):
+            valid = self.commands[-1] == b"@CONFIRM 123456 " + TOKEN + b"\n"
+            return f"Approved limit={self.requested if valid else 0}\n".encode()
         if self.commands[-1].startswith(b"@TRACE "):
             i = int(self.commands[-1][7:])
             if self.corrupt == "busy":
@@ -65,11 +73,64 @@ class Port:
         if self.disconnect and self.state == "trial":
             return b""
         return (f"KnobUSB {self.version} charge={self.state} why={self.reason} left=1 pre={self.pre} hostLimit={self.limit} "
-                "wired=1 inputs=1 lcd=1\n").encode()
+                "wired=1 inputs=1 lcd=1 hostAuth=code\n").encode()
 
 
 @patch.object(charge.time, "sleep", return_value=None)
 class TestHost(unittest.TestCase):
+    def public(self, p, code, target=80, action="supervise"):
+        args = SimpleNamespace(action=action, header=None, target=target, trace=None)
+        with patch.object(charge.secrets, "token_hex", return_value=TOKEN.decode()), \
+                patch.object(charge, "getpass", side_effect=[code]), \
+                patch.object(charge.sys.stdin, "isatty", return_value=True), redirect_stdout(StringIO()):
+            charge.run_session(p, args)
+
+    def test_public_session(self, _):
+        for target in (80, 90):
+            p = Port()
+            self.public(p, "123456", target)
+            self.assertEqual(p.commands[1], f"@ASK{target} ".encode() + TOKEN + b"\n")
+            self.assertEqual(p.limit, target)
+            self.assertEqual(p.state, "done")
+            self.assertEqual(sum(cmd.startswith(b"@BEGIN") for cmd in p.commands), 1)
+            self.assertEqual(p.commands.count(b"@STOP\n"), 1)
+
+    def test_public_rejection(self, _):
+        for code in ("", "123", "000000", "１２３４５６", "123456\n", KeyboardInterrupt()):
+            p = Port()
+            with self.assertRaises((RuntimeError, KeyboardInterrupt)):
+                self.public(p, code)
+            self.assertEqual(p.commands[-1], b"@STOP\n")
+            self.assertFalse(any(c.startswith((b"@PROBE", b"@BEGIN", b"@PULSE")) for c in p.commands))
+        p = Port()
+        p.version = "0.2.24"
+        with self.assertRaises(RuntimeError):
+            self.public(p, "123456")
+        self.assertEqual(p.commands, [b"?"])
+
+    def test_public_probe_only(self, _):
+        p = Port()
+        self.public(p, "123456", 90, action="probe")
+        self.assertEqual(p.commands[-1], b"@STOP\n")
+        self.assertFalse(any(c.startswith(b"@BEGIN") for c in p.commands))
+        p.bad_probe = True
+        p.pre = -1
+        with self.assertRaises(RuntimeError):
+            self.public(p, "123456", 90)
+        self.assertEqual(p.commands[-1], b"@STOP\n")
+
+    def test_ambiguous_device(self, _):
+        devices = [SimpleNamespace(vid=0x303a, pid=2, serial_number=s,
+                                   product="Knob USB development keyboard",
+                                   manufacturer="Local prototype", device="/dev/cu.usbmodem"+s)
+                   for s in ("A", "B")]
+        with patch.object(charge.list_ports, "comports", return_value=devices):
+            with self.assertRaises(RuntimeError):
+                charge.device(None)
+            self.assertEqual(charge.device("B"), devices[1].device)
+            devices.pop()
+            self.assertEqual(charge.device(None), devices[0].device)
+
     def test_trace_read_only(self, _):
         p = Port()
         p.state, p.reason, p.prot = "fault", 5, 0x4000
