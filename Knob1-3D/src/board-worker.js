@@ -3,7 +3,7 @@
 import { createJitHost } from '../emulator/jit.mjs';
 import { keys } from './layout.js';
 
-const LEFT = 71, RIGHT = 80, B = 62, SPACE = 76;
+const LEFT = 71, RIGHT = 80, B = 62, SPACE = 76, SLASH = 39;
 const held = new Set();
 let cpu, frame = 0, timer, remaining, lastMode = 'base', reports = [];
 const bytes = (offset, n) => new Uint8Array(cpu.memory.buffer, offset, n);
@@ -48,7 +48,7 @@ async function boot(source) {
     : data; // Some hosts serve .gz with Content-Encoding already set.
   const instance = await WebAssembly.instantiate(wasm, { env: { ...jit.imports, report } });
   cpu = instance.instance.exports;
-  postMessage({ stage: 'Booting Layers 0.2.18' });
+  postMessage({ stage: 'Booting Layers 0.2.24' });
   cpu.idle(4000);
   postMessage({ stage: 'Connecting virtual USB' });
   cpu.connect();
@@ -76,7 +76,8 @@ function select(target) {
   if (layer() === 'mouse') tap(RIGHT);
   if (target === 'num') edge(LEFT, true);
   if (target === 'mouse') tap(RIGHT);
-  if (target === 'emoji') { tap(B); tap(B); }
+  // The explicit layer shortcut starts after the in-word BB guard expires.
+  if (target === 'emoji') { cpu.run(180); tap(B); tap(B); }
 }
 function turn(index, ticks) {
   const shift = 2 + 2 * index;
@@ -112,19 +113,20 @@ function input({ action, pos, down, target, ticks, index, percent }) {
   else if (pos === LEFT && mode !== 'emoji') edge(LEFT, !held.has(LEFT));
   else tap(pos);
   publish(note);
-  remaining = Array.from(held).some(p => p !== LEFT) ? 2500 : 160;
-  // Give pointer users time to repeat B. The two edges still pass through
+  remaining = Array.from(held).some(p => p !== LEFT) ? 2500 : 200;
+  // Give pointer users time to repeat B or /. Both taps still pass through
   // the binary's own 35/75 ms tap window, on the emulated clock.
-  timer = setTimeout(advance, action === 'tap' && pos === B && mode === 'base' ? 330 : 0);
+  const repeat = action === 'tap' && (pos === B || pos === SLASH) && mode === 'base';
+  timer = setTimeout(advance, repeat ? 330 : 0);
 }
 function fail(error) {
   clearTimeout(timer);
   postMessage({ error: String(error) });
 }
-self.onmessage = async ({ data }) => {
-  try {
-    if (data.action === 'boot') await boot(data.source);
-    else input(data);
-  } catch (error) { fail(error); }
+// Preserve switch order even when a visitor clicks during the download.
+let booted;
+self.onmessage = ({ data }) => {
+  if (data.action === 'boot') booted = boot(data.source).catch(fail);
+  else booted.then(() => { if (cpu) input(data); }).catch(fail);
 };
 self.onerror = (message) => fail(message);

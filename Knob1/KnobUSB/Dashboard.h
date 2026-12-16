@@ -103,9 +103,15 @@ struct Canvas : Artwork {
         case charging::trial: snprintf(msg,sizeof msg,"TEST %d S",d.chargeLeft); break;
         case charging::running: snprintf(msg,sizeof msg,"CHG %d MIN",d.chargeLeft); break;
         case charging::checking: strcpy(msg,"CHECKING"); break;
-        case charging::fault: snprintf(msg,sizeof msg,"CHG ERROR %d",d.chargeWhy); break;
+        case charging::fault:
+            if (d.chargeWhy==charging::lowCurrent) strcpy(msg,"LOW CURRENT 14");
+            else if (d.chargeWhy==charging::sampleTimeout) strcpy(msg,"SAMPLE GAP 20");
+            else snprintf(msg,sizeof msg,"CHG ERROR %d",d.chargeWhy);
+            break;
         case charging::complete:
-            strcpy(msg,d.chargeWhy?"CHARGE LIMIT":"CHARGE DONE"); break;
+            if (d.chargeWhy==charging::taper) strcpy(msg,"TAPER STOP");
+            else strcpy(msg,d.chargeWhy?"CHARGE LIMIT":"CHARGE DONE");
+            break;
         default: strcpy(msg,d.checked?"60 MIN SESSION":"30 SEC TEST"); break;
         }
         label(y,msg,d.charge==charging::fault?red:amber);
@@ -231,16 +237,19 @@ struct Canvas : Artwork {
             label(bottom[0]?54:62,top,white,strlen(top)<=7 ? 2 : 1);
             if (bottom[0]) { bottom[13]=0; label(76,bottom,sky); }
             meter(137,d.feed.percent);
-            if (busy(d) || d.charge==charging::fault) chargeLabel(d,186);
+            if (busy(d) || d.charge==charging::fault ||
+                (d.wired && d.chargeWhy==charging::taper)) chargeLabel(d,186);
             else label(186,d.feed.state,!strcmp(d.feed.state,"ACTIVE")?mint:muted);
             device(link,211);
-            label(264,deviceName(link),tint(link));
+            label(264,busy(d)?"F9 STOP":deviceName(link),busy(d)?amber:tint(link));
         } else {
             device(link,79);
             const char *name=deviceName(link);
             label(136,name,white,strlen(name)<=7?2:1);
             if (link) label(171,"LINKED",tint(link));
-            if (busy(d) || d.charge==charging::fault) chargeLabel(d,198);
+            if (busy(d) || d.charge==charging::fault ||
+                (d.wired && d.chargeWhy==charging::taper)) chargeLabel(d,198);
+            if (busy(d) && !link) label(171,"F9 STOP",amber);
             // Folded ribbons on the disconnected host view.
             if (first>268 || end<=215) return;
             for (int i=0;i<78;i++) {

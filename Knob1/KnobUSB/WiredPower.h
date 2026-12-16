@@ -13,8 +13,11 @@ class WiredPower {
     static constexpr uint8_t DIR = 0x01, GPIO = 0x13, LATCH = 0x15;
     static constexpr uint8_t enable = 1u<<2, cableAbsent = 1u<<1, lights = 1u<<7;
     bool high=false,relock=false;
-    bool sendWord(uint8_t reg,uint16_t value) {
-        uint8_t bytes[]={reg,uint8_t(value),uint8_t(value>>8)};
+    bool sendWord(uint16_t reg,uint16_t value) {
+        uint8_t bytes[]={uint8_t(reg),uint8_t(value),uint8_t(value>>8)};
+        // The only write on the second I2C address is the working voltage profile.
+        if (reg>=256) return reg==0x1cc && config && !high &&
+            i2c_master_transmit(config,bytes,3,15)==ESP_OK;
         return gauge && i2c_master_transmit(gauge,bytes,3,15)==ESP_OK;
     }
     // MAX77972 USR.NLOCK guards the working configuration. The documented
@@ -24,7 +27,7 @@ class WiredPower {
         return sendWord(0xe1,value) && sendWord(0xe1,value) &&
                word(0xe1,lock) && charging::lockBit(lock)==value;
     }
-    bool writeConfig(uint8_t reg,uint16_t value) {
+    bool writeConfig(uint16_t reg,uint16_t value) {
         uint16_t lock;
         if (!word(0xe1,lock) || lock==0xffff) return false;
         bool ok=true;
@@ -71,12 +74,17 @@ public:
         switched=(port&0x40)!=0;
         return true;
     }
-    // Only the volatile watchdog fields may be changed.
-    bool setting(uint8_t reg,uint16_t value) {
+    // Allow only the watchdog and a lower volatile regulation voltage.
+    bool setting(uint16_t reg,uint16_t value) {
         using namespace charging;
         uint16_t stock,session,prior;
         switch (reg) {
             case 0xd0: stock=stock0; session=guarded0; break;
+            case 0x1cc: {
+                uint16_t flags;
+                if (!gateMatches(false) || !offConfirmed(flags)) return false;
+                stock=stockProfile; session=sessionProfile; break;
+            }
             default: return false;
         }
         if (high || (value!=stock && value!=session) || !word(reg,prior) ||
@@ -149,7 +157,7 @@ public:
     void diagnostic(char *buf,size_t len) {
         static constexpr unsigned regs[]={
             0x21,0x00,0x07,0x0c,0x18,0x19,0x1a,0x1b,0x1c,0x1d,0x1f,
-            0x28,0x29,0x2a,0x34,0x51,0x52,0xa3,0xb0,0xd0,0xd1,0xd2,
+            0x28,0x29,0x2a,0x34,0x3a,0x3e,0x51,0x52,0xa3,0xb0,0xd0,0xd1,0xd2,
             0xd3,0xd4,0xd5,0xd6,0xd7,0xd8,0xe1,0x1c2,0x1c8,0x1c9,0x1ca,
             0x1cc,0x1cd,0x1ce,0x1cf,0x1d1,0x1d5};
         uint8_t port;

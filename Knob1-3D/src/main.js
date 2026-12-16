@@ -210,7 +210,7 @@ function pointerDown(e) {
     model.down = item;
     gesture.releaseSound = strike(item?.k);
   }
-  if (firmware.ready && mode === 'orbit' && item?.k) {
+  if (firmware.worker && mode === 'orbit' && item?.k) {
     gesture.timer = setTimeout(() => {
       gesture.deviceHold = true;
       firmware.key(item.k, true);
@@ -374,7 +374,7 @@ function events() {
         if (e.key === ' ') e.preventDefault();
         model.press(item);
         const sound = strike(item.k);
-        const device = firmware.ready ? firmware.worker : null;
+        const device = firmware.worker;
         if (device) firmware.key(item.k, true);
         releases.set(e.code, () => {
           sound?.();

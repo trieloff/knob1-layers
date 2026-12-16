@@ -21,6 +21,7 @@ function describe([kind, mods, x, y, ...rest]) {
     : 'Pointer ' + signed(x) + ', ' + signed(y);
   const chord = ['⌃','⇧','⌥','⌘','⌃','⇧','⌥','⌘'].filter((_, i) => mods & (1 << i)).join('');
   let result = chord + [y, ...rest].filter(Boolean).map(keyName).join(' ');
+  if (mods === 2 && y === 47) result += ' · ?';
   if (y >= 104 && (mods === 3 && y < 112 || mods === 9 && y < 108)) {
     const letter = 'AOEUHTNS←↑↓→'[y - 104 + (mods === 9 ? 8 : 0)];
     result += ' · ' + keys.find(k => k.base === letter).emoji[0];
@@ -51,7 +52,7 @@ export class Firmware {
     $('#firmware').onclick = () => this.worker ? this.stop() : this.start();
     $('#sample').onchange = e => this.send('sample', { percent: Number(e.target.value) });
     $('#reboot').onclick = () => { this.stop(); this.start(); };
-    if (location.hash === '#firmware') this.start();
+    if (location.hash !== '#preview') this.start();
   }
   start() {
     $('#firmware').setAttribute('aria-pressed', 'true');
@@ -72,7 +73,7 @@ export class Firmware {
       worker.onerror = () => { if (worker === this.worker) this.stop(true); };
       const source = window.firmwareEmbedded
         ? Uint8Array.from(atob(window.firmwareEmbedded), c => c.charCodeAt(0))
-        : new URL('./esp32s3.wasm.gz', location.href).href;
+        : new URL(BOARD_URL, location.href).href;
       worker.postMessage({ action:'boot', source });
     } catch { this.stop(true); }
   }
@@ -90,7 +91,7 @@ export class Firmware {
     this.update('base', null);
   }
   send(action, detail) {
-    if (this.ready) this.worker.postMessage({action, ...detail});
+    this.worker?.postMessage({action, ...detail});
   }
   key(k, down) {
     this.send(down === undefined ? 'tap' : 'edge', {pos: k.r * 14 + k.c, down});
@@ -102,7 +103,7 @@ export class Firmware {
     if (!this.ready) {
       this.ready = true;
       $('#machine-info').hidden = false;
-      label.textContent = 'ESP32-S3 · 0.2.18';
+      label.textContent = 'ESP32-S3 · 0.2.24';
       packet.textContent = 'Click a key for USB output';
     }
     $('#processor').textContent = (insns / 1e6).toFixed(1) + 'M instructions · LCD frame ' + frame;

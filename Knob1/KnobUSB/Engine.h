@@ -63,6 +63,7 @@ class Engine {
         if (p==pos(2,1)) return key(49,4); // ' -> «
         if (p==pos(2,2)) return key(49,6); // , -> »
         if (p==pos(2,3)) return key(29,4); // . -> …
+        if (p==pos(2,11)) return key(47,2); // Dvorak / -> ? (Shift + physical [)
         if (p==pos(3,11)) return key(52,6); // - -> —
         return {};
     }
@@ -194,8 +195,13 @@ public:
         tick(now);
         down[p]=pressed;
         if (pressed) {
-            if (vowel(p) || p==emojiKey || punctuation(p,last.mods).key)
-                doubleMs=previousLetter && now-previousAt<leadMs ? typingMs : isolatedMs;
+            if (vowel(p) || p==emojiKey || punctuation(p,last.mods).key) {
+                const bool inWord=previousLetter && now-previousAt<leadMs;
+                doubleMs=inWord ? typingMs : isolatedMs;
+                // In a fast word, B still supports the palette hold, but a
+                // tap is literal. Decide this on the first press of the pair.
+                if (inWord && p==emojiKey) doubleMs=0;
+            }
             previousLetter=dvorakLetter(p) && !down[leftFn] && !(last.mods & ~0x22);
             bool text=previousLetter || (p==pos(5,6) && !down[leftFn] && !(last.mods & ~0x22));
             uint32_t interval=now-previousAt;
@@ -264,6 +270,10 @@ public:
         if (pressedMark!=-1) {
             if (!pressed && p==pressedMark) {
                 pressedMark=-1;
+                if (!doubleMs) {
+                    tap(lookup(p,false));
+                    return;
+                }
                 firstTap=p;
                 releasedAt=now;
                 return;

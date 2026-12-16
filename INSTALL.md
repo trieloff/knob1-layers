@@ -11,13 +11,13 @@ This independent firmware was developed on a **78-key ANSI Work Louder Knob.1**,
 Quit Work Louder Input. Keep only the target Knob.1 connected among Espressif devices. Use a direct USB data connection with the keyboard on. These commands use macOS, Python 3.11 or later, Git and curl.
 
 ```sh
-git clone --branch v0.2.18 --depth 1 https://github.com/trieloff/knob1-layers.git
+git clone --branch v0.2.24 --depth 1 https://github.com/trieloff/knob1-layers.git
 cd knob1-layers
 python3 -m venv .venv
 source .venv/bin/activate
 python -m pip install esptool==5.3.1 hidapi==0.16.0
 curl -fLO https://github.com/worklouder/knob-fw-releases/releases/download/v0.6.0/firmware_0.6.0_merged.bin
-curl -fLO https://github.com/trieloff/knob1-layers/releases/download/v0.2.18/KnobUSB-experimental.app.bin
+curl -fLO https://github.com/trieloff/knob1-layers/releases/download/v0.2.24/KnobUSB-experimental.app.bin
 ```
 
 The [installer](Knob1/tools/installer.py) verifies both downloads against pinned SHA-256 values. The Layers file contains the application only. **Never load it into Input or write it at offset zero.** The stock image supplies a reference and the recovery application.
@@ -57,9 +57,9 @@ Select **Dvorak** under macOS Keyboard → Input Sources. In a blank TextEdit do
 
 ## 4. Import the shortcuts
 
-1. Install [BetterTouchTool](https://folivora.ai/). Download [Knob1-Layers.bttpreset](https://github.com/trieloff/knob1-layers/releases/download/v0.2.18/Knob1-Layers.bttpreset) or use the file in `Knob1/emoji`.
+1. Install [BetterTouchTool](https://folivora.ai/). Download [Knob1-Layers.bttpreset](https://github.com/trieloff/knob1-layers/releases/download/v0.2.24/Knob1-Layers.bttpreset) or use the file in `Knob1/emoji`.
 2. Open the file in BetterTouchTool, inspect the rules and enable **Knob.1 Layers** alongside your own presets. Skip this step if equivalent rules are already installed. Remove or disable just that preset to undo the import.
-3. Double-tap B, then tap A O E U and H T N S for 😉 🚀 😀 👍 and 🙏 👀 ✅ 🧵. The arrows produce 👈 👆 👇 👉. A single Space leaves Emoji mode silently. Two quick unshifted backticks on the base layer give ⸺.
+3. After a pause or space, double-tap B, then tap A O E U and H T N S for 😉 🚀 😀 👍 and 🙏 👀 ✅ 🧵. The arrows produce 👈 👆 👇 👉. A single Space leaves Emoji mode silently. Two quick unshifted backticks on the base layer give ⸺. Double-tap `/` for `?` without a preset.
 
 The [preset](Knob1/emoji/Knob1-Layers.bttpreset) contains only 13 global text actions. It uses Control + Shift + F13–F20, Control + Command + F13–F16, and right Control + left Shift + grave. The Mac must be running BetterTouchTool for these symbols over either USB or Bluetooth. The native vowel, Euro and remaining punctuation shortcuts work independently.
 

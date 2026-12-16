@@ -31,7 +31,7 @@ const holds = {
   N: 'Left Option',
   S: 'Right Control',
 };
-const doubles = { A: 'ä', O: 'ö', E: '€', U: 'ü', '`': '⸺', "'": '«', ',': '»', '.': '…', '-': '—' };
+const doubles = { A: 'ä', O: 'ö', E: '€', U: 'ü', '`': '⸺', "'": '«', ',': '»', '.': '…', '-': '—', '/': '?' };
 const names = {
   ctrl: 'Control',
   alt: 'Option',

@@ -29,16 +29,49 @@ struct Run : Controls {
     }
 };
 int main() {
-    for(bool inWord : {false,true}) for(int gap : {34,35,74,75}) {
+    for(bool inWord : {false,true}) for(int gap : {5,34,35,74,75}) {
         Run r;
         if(inWord) { r.tap(pos(2,7),20); out.clear(); }
         r.tap(b,100); r.tap(b,130+gap); r.tick(400);
-        if(gap<(inWord?35:75)) assert(out.empty() && r.layer()==Layer::emoji);
+        if(!inWord && gap<75) assert(out.empty() && r.layer()==Layer::emoji);
         else {
             Report letter{}; letter.keys[0]=17;
             assert((out==std::vector<Report>{letter,{},letter,{}}));
             assert(r.layer()==Layer::base);
         }
+    }
+    // The lead-in is measured from the preceding letter's press. A space
+    // immediately permits an intentional pair even during a typing streak.
+    for (unsigned lead : {179u,180u}) for (bool space : {false,true}) {
+        Run r;
+        r.tap(pos(2,7),10);
+        if(space) r.tap(pos(5,6),120);
+        out.clear();
+        r.tap(b,10+lead);
+        if(!space && lead<180) assert(out.size()==2 && out[0].keys[0]==17);
+        r.tap(b,50+lead);
+        r.tick(500);
+        if(space || lead==180) assert(out.empty() && r.layer()==Layer::emoji);
+        else assert(out.size()==4 && out[2].keys[0]==17 && r.layer()==Layer::base);
+    }
+    {
+        Run r; // Dvorak rabbit with a 10 ms gap between B taps.
+        r.tap(pos(2,9),0); r.tap(pos(3,1),60);
+        r.tap(b,120); r.tap(b,160);
+        r.tap(pos(3,5),220); r.tap(pos(3,8),280); r.tick(500);
+        const uint8_t expected[]={18,4,17,17,10,14};
+        assert(r.layer()==Layer::base && out.size()==12);
+        for(unsigned i=0;i<6;i++) {
+            Report letter{}; letter.keys[0]=expected[i];
+            assert(out[2*i]==letter && out[2*i+1]==Report{});
+        }
+    }
+    {
+        Run r; // A deliberate hold still works immediately after typing.
+        r.tap(pos(2,7),1); out.clear();
+        r.event(b,true,50); r.tick(400); sequence(9,44);
+        r.event(b,false,430); r.tick(600);
+        assert(out.empty() && r.layer()==Layer::base);
     }
     {
         Run r;
@@ -102,5 +135,5 @@ int main() {
         trial.tap(rightFn,350); trial.event(keys[0],false,410); trial.tick(900);
         assert(trial.layer()==Layer::base && out.empty());
     }
-    puts("PASS: B tap, hold, rolls, shortcuts, 12 emoji bindings and lights, 66 silent exits");
+    puts("PASS: literal in-word bb, isolated double B, palette hold, rolls, 12 emoji bindings and lights, 66 silent exits");
 }

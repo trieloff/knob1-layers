@@ -11,7 +11,8 @@ process.env.TMPDIR = temp;
 const server = await serve();
 const site = 'http://127.0.0.1:' + server.address().port + '/';
 const offline = pathToFileURL(resolve('Knob1-offline.html')).href;
-await mkdir('screenshots', { recursive: true });
+const shots = process.env.SCREENSHOT_DIR || 'screenshots';
+await mkdir(shots, { recursive: true });
 const errors = [];
 let browser;
 
@@ -42,14 +43,16 @@ async function session({ mobile = false, localFile = false, width = 1440, height
     if (!url.startsWith('data:') && (localFile ? url !== offline : !url.startsWith(site)))
       errors.push('Unexpected request ' + url);
   });
-  await page.goto(localFile ? offline : site);
+  // Exercise the lightweight viewer separately from the default boot in firmware.mjs.
+  await page.goto((localFile ? offline : site) + '#preview');
+  assert.equal(await page.locator('#firmware').getAttribute('aria-pressed'), 'false');
   await page.locator('#loading').waitFor({ state: 'hidden', timeout: 15000 });
   await page.waitForFunction(() => document.querySelector('#preview').naturalHeight === 310);
   return page;
 }
 
 const snap = async (page, name) =>
-  PNG.sync.read(await page.screenshot({ path: 'screenshots/' + name + '.png' }));
+  PNG.sync.read(await page.screenshot({ path: resolve(shots, name + '.png') }));
 const settle = async (page) => page.waitForTimeout(770);
 const layer = async (page, expected) => {
   assert.equal(await page.locator('#model').getAttribute('data-layer'), expected);

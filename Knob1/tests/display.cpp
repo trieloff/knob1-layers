@@ -53,6 +53,14 @@ int main() {
     d.layer=knob::Layer::base;
     d.feed={}; compare(d);
     d.offPage=true; compare(d);
+    for (auto reason:{charging::lowCurrent,charging::sampleTimeout,charging::taper}) {
+        d.charge=reason==charging::taper?charging::complete:charging::fault;
+        d.chargeWhy=reason;
+        d.layer=knob::Layer::base;
+        d.offPage=true; compare(d);
+        d.offPage=false; compare(d);
+        d.layer=knob::Layer::mouse; compare(d);
+    }
     d.sleep=true; compare(d);
     for (const auto& row:frame) for (Ink c:row) assert(!c);
     printf("PASS: RGB565, %zu base colors, exact 20-row transfers, full gauge range, button overlays and bezel\n",inks.size());

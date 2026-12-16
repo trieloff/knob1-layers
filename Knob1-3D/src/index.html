@@ -54,7 +54,7 @@
       </nav>
     </header>
     <div class="runner">
-      <button id="firmware" class="plate" aria-pressed="false" title="Boot the release binary on a virtual ESP32-S3">
+      <button id="firmware" class="plate" aria-pressed="false" title="Start or stop the virtual ESP32-S3">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play" d="M6 4l13 8-13 8z"/><path class="stop" d="M5 5h14v14H5z"/></svg>
         <span>Run firmware</span>
       </button>
@@ -89,7 +89,7 @@
     <aside id="tip" hidden><strong></strong><span></span></aside>
     <dialog id="install-guide" aria-labelledby="install-title">
       <div class="guide-head">
-        <div><small>Knob.1 Layers / 0.2.18</small><h2 id="install-title">Install Layers</h2></div>
+        <div><small>Knob.1 Layers / 0.2.24</small><h2 id="install-title">Install Layers</h2></div>
         <button id="install-close" class="icon" aria-label="Close installation guide"><svg viewBox="0 0 24 24"><path d="m6 6 12 12m0-12L6 18"/></svg></button>
       </div>
       <div class="install-body">
@@ -97,12 +97,12 @@
         <section>
           <h3>01 &nbsp; Check your keyboard</h3>
           <p>Tested on one ESP32-S3 board with Work Louder 0.6.0. Keep a second keyboard available. Charging is manual and experimental. Read the recovery steps first.</p>
-          <a href="https://github.com/trieloff/knob1-layers/blob/main/INSTALL.md" target="_blank" rel="noopener">Installation and recovery guide ↗</a>
+          <a href="https://github.com/trieloff/knob1-layers/blob/v0.2.24/INSTALL.md" target="_blank" rel="noopener">Installation and recovery guide ↗</a>
         </section>
         <section>
           <h3>02 &nbsp; Back up and install</h3>
           <p>Quit Input. Follow the guide to verify the stock image, back up your board, and write only the application over USB. Never load the Layers binary into Input.</p>
-          <a href="https://github.com/trieloff/knob1-layers/releases/tag/v0.2.18" target="_blank" rel="noopener">Get firmware 0.2.18 ↗</a>
+          <a href="https://github.com/trieloff/knob1-layers/releases/tag/v0.2.24" target="_blank" rel="noopener">Get firmware 0.2.24 ↗</a>
         </section>
         <section>
           <h3>03 &nbsp; Add the Mac shortcuts</h3>
@@ -111,7 +111,7 @@
         </section>
         <section>
           <h3>04 &nbsp; Try it in TextEdit</h3>
-          <p>Tap B twice, then S for 🧵. Press Space to exit silently. Hold B from the base layer for the native Mac picker. If the shortcut stops working on every keyboard, save any active recording and quit QuickTime Player.</p>
+          <p>Try // for ?. After a space, tap B twice, then S for 🧵. Press Space to exit silently. Hold B from the base layer for the native Mac picker. If the shortcut stops working on every keyboard, save any active recording and quit QuickTime Player.</p>
           <a href="https://github.com/trieloff/knob1-layers" target="_blank" rel="noopener">Source and keymap on GitHub ↗</a>
         </section>
         <section>
@@ -131,7 +131,7 @@
           <button data-layer="base">Dvorak</button><button data-layer="num">Numpad</button><button data-layer="mouse">Mouse</button><button data-layer="emoji">Emoji</button>
         </div>
         <section id="machine-info" hidden>
-          <div><b>ESP32-S3 · Layers 0.2.18</b><span id="processor"></span></div>
+          <div><b>ESP32-S3 · Layers 0.2.24</b><span id="processor"></span></div>
           <p>The release binary runs inside this browser. The virtual USB host shows the last key or pointer report. Bluetooth and charging are unavailable. The clock pauses between gestures.</p>
           <label>Send sample bb status
             <select id="sample"><option disabled selected value="">Context</option><option value="25">25%</option><option value="61">61%</option><option value="90">90%</option></select>
@@ -150,9 +150,10 @@
             <div class="pairs">
               <span><kbd>A</kbd> ä</span><span><kbd>O</kbd> ö</span><span><kbd>E</kbd> €</span><span><kbd>U</kbd> ü</span>
               <span><kbd>'</kbd> «</span><span><kbd>,</kbd> »</span><span><kbd>.</kbd> …</span><span><kbd>-</kbd> —</span>
+              <span><kbd>/</kbd> ?</span>
             </div>
             <p>Tap grave twice without Shift (<b>&#96;&#96;</b>) for <b>⸺</b> via BetterTouchTool. Shift + grave types&nbsp;<b>~</b>.</p>
-            <p>Double-tap <b>B</b> for Emoji. Hold B for the emoji palette (Control + Command + Space).</p>
+            <p>After a pause or space, double-tap <b>B</b> for Emoji. A quick <b>bb</b> inside a word stays literal. Hold B for the emoji palette (Control + Command + Space).</p>
             <h3>Two dials</h3>
             <p>The upper dial adjusts volume. The lower dial handles undo and redo. Drag a dial to preview it.</p>
           </section>
@@ -182,7 +183,7 @@
             <p>Press any other key to exit. That first press only closes Emoji.</p>
           </section>
         </div>
-        <p class="note">Select a key to inspect it. Drag to rotate, scroll or pinch to zoom, and right-drag or use two fingers to pan. Press 1–4 to change layers, T for the other view and R to reset. The browser simulates key behavior and shows saved display images. It does not run the ESP32-S3 firmware.</p>
+        <p class="note">Select a key to inspect it. Drag to rotate, scroll or pinch to zoom, and right-drag or use two fingers to pan. Press 1–4 to change layers, T for the other view and R to reset. The emulator starts automatically. Choose Stop firmware for a lightweight preview with saved display images.</p>
       </div>
     </dialog>
   </main>

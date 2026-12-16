@@ -3,6 +3,10 @@
 set -eu
 cd "$(dirname "$0")"
 here=$PWD
+app=KnobUSB-experimental.app.bin
+# Before publishing, supply the public release candidate. Always require
+# the pinned digest, including when building from a local file.
+candidate=${PUBLIC_LAYERS_APP:-}
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
 pin=09d6678441d15be65fe33c1a1f292c8996dc0d6a
@@ -16,9 +20,12 @@ tar xzf source.tar.gz -C sim --strip-components=1
 cmp "$here/jit.mjs" sim/web/wasm/jit.mjs
 sh sim/tools/fetch-rom-elfs.sh "$work/roms"
 check c0ce0f338d1de1bdc6efbef1591779a2a42c1ab7d759d3c6ae8ae63a7dd34cfd roms/esp32s3_rev0_rom.elf
-app=KnobUSB-experimental.app.bin
-curl -fsSL "https://github.com/trieloff/knob1-layers/releases/download/v0.2.18/$app" -o "$app"
-check 49aec0cf50839329685da2770979883124f16bef900716626dd292d1c48105e0 "$app"
+if [ -n "$candidate" ]; then
+    cp "$candidate" "$app"
+else
+    curl -fsSL "https://github.com/trieloff/knob1-layers/releases/download/v0.2.24/$app" -o "$app"
+fi
+check d48d1796aa17353df1ea36fdfd2deafb54ea6a624d7ceb9f9ef6851f146a16c5 "$app"
 
 # Arduino supplies the generic secondary bootloader and partition table.
 # Discard the rebuilt application. Only the verified release above is embedded.

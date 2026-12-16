@@ -6,8 +6,14 @@ trap 'rm -rf "$tmp"' EXIT
 out=${OUTPUT_DIR:-build}
 mkdir -p "$out"
 paths="-ffile-prefix-map=$HOME=~ -ffile-prefix-map=$tmp=build -ffile-prefix-map=$PWD=Knob1"
+# An optional local header keeps the private session token out of public builds.
+extra=""
+if [ -n "${KNOB_SESSION_HEADER:-}" ]; then
+    test -f "$KNOB_SESSION_HEADER"
+    extra=" -include \"$KNOB_SESSION_HEADER\""
+fi
 arduino-cli compile --fqbn 'esp32:esp32:esp32s3:USBMode=default,FlashMode=dio,FlashSize=16M,PSRAM=disabled' \
-    --build-property "compiler.cpp.extra_flags=$paths -include \"$PWD/startup.h\"" \
+    --build-property "compiler.cpp.extra_flags=$paths$extra -include \"$PWD/startup.h\"" \
     --build-property "compiler.c.extra_flags=$paths -include \"$PWD/startup.h\"" \
     --build-property "compiler.c.elf.extra_flags=-Wl,--wrap=nvs_open,--wrap=nvs_flash_erase" \
     --build-path "$tmp" KnobUSB

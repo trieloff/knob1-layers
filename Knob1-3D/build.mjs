@@ -1,4 +1,5 @@
 import { build } from 'esbuild';
+import { createHash } from 'node:crypto';
 import { mkdir, readFile, writeFile, copyFile } from 'node:fs/promises';
 const out = new URL('./dist/', import.meta.url);
 await mkdir(new URL('display-assets/', out), { recursive: true });
@@ -32,13 +33,17 @@ await save('licenses.txt', licenses);
 const html = await readFile('src/index.html', 'utf8');
 const css = await readFile('src/viewer.css', 'utf8');
 const board = await readFile('../docs/esp32s3.wasm.gz');
+const versioned = (path, data) => path + '?v=' + createHash('sha256').update(data).digest('hex').slice(0, 12);
 await save('esp32s3.wasm.gz', board);
 const worker = await build({
   entryPoints: ['src/board-worker.js'], format: 'iife', bundle: true, minify: true,
   write: false, target: ['safari16', 'chrome110', 'firefox115'],
 });
 const bundle = await build({
-  define: { WORKER_SOURCE: JSON.stringify(worker.outputFiles[0].text) },
+  define: {
+    WORKER_SOURCE: JSON.stringify(worker.outputFiles[0].text),
+    BOARD_URL: JSON.stringify(versioned('./esp32s3.wasm.gz', board)),
+  },
   entryPoints: ['src/main.js'],
   format: 'iife',
   bundle: true,
@@ -49,7 +54,7 @@ const bundle = await build({
   legalComments: 'inline',
 });
 const js = bundle.outputFiles[0].text;
-await save('index.html', html);
+await save('index.html', html.replace('./viewer.js', versioned('./viewer.js', js)));
 await save('viewer.js', js);
 await save('viewer.css', css);
 const embeddedFont = 'data:font/woff2;base64,' + (await readFile(font)).toString('base64');

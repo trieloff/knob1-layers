@@ -1,4 +1,4 @@
-// Knob.1 ANSI USB + BLE HID. Charging starts only with a physical hold.
+// Knob.1 ANSI USB + BLE HID. Optional local supervision over USB.
 // Application only. Leave the stock bootloader and partition table intact.
 #include <Arduino.h>
 #include <USB.h>
@@ -14,6 +14,7 @@
 #include "Panel.h"
 #include <atomic>
 #include "LayerLights.h"
+#include "ChargeTrace.h"
 
 #ifndef KNOB_EXPERIMENT
 #error "Use build.sh for the custom startup and the ELF checks"
@@ -102,9 +103,17 @@ struct LightRequest { bool active; knob::Layer layer; };
 QueueHandle_t lightRequests;
 std::atomic<const char*> lightState{"off"};
 std::atomic<int> diagnostics{0},preflight{-1};
+std::atomic<uint32_t> hostBeat{0};
+std::atomic<unsigned> hostLimit{charging::defaultLimit};
+#ifdef KNOB_SESSION_TOKEN
+static_assert(sizeof(KNOB_SESSION_TOKEN)==33, "Private USB session token must be 32 characters");
+bool hostUsed=false,hostProbed=false;
+#endif
 char powerSummary[448];
+constexpr int traceBase=4;
 void peripherals(void*) {
-    charging::Guard charger;
+    // The sample history lives in static RAM, outside this task's 4 KiB stack.
+    static charging::Guard charger;
     LayerLights lights;
     LightRequest request{};
     knob::Dial decoders[2]{};
@@ -143,8 +152,21 @@ void peripherals(void*) {
             int cmd=chargeCommand.exchange(0);
             bool supplied=valid && usb && present==3 && gauge && inputsReady.load() &&
                           !failed && tud_mounted() && !tud_suspended();
-            if (preflight.load()==-2) preflight=charger.preflight(power,supplied);
-            else charger.tick(power,now,supplied,cmd>0,cmd<0);
+            int test=preflight.load();
+            if (test==-2 && !charger.active() && !cmd)
+                preflight=charger.preflight(power,supplied);
+            else {
+                bool probing=test==-3;
+                bool beginProbe=probing && !charger.active() && !cmd;
+                if (test==-2 || (probing && !charger.active() && cmd)) preflight=charging::port;
+                uint32_t beat=hostBeat.load();
+                bool presentHost=panelReady.load() && !useBle.load() && tud_ready() &&
+                    charging::fresh(uint32_t(esp_timer_get_time()/1000),beat);
+                charger.tick(power,now,supplied,cmd==1,cmd<0,cmd==2 || beginProbe,presentHost,beginProbe,hostLimit.load());
+                if (probing && !charger.active())
+                    preflight=(charger.probeOnly && charger.state==charging::off && !charger.dirty)
+                        ? charging::ok : charger.reason==charging::ok ? charging::port : charger.reason;
+            }
             chargeWhy=charger.reason;
             chargeMa=charger.milliamps;
             trialPassed=charger.passed;
@@ -156,15 +178,14 @@ void peripherals(void*) {
             bool safe=valid && (usb || (sw && gauge && mv>=3450 && mv<=4250 && pct>=5));
             badPower=safe ? 0u : badPower.load()+1;
         }
-        if (diagnostics.load()==3) {
-            const auto &s=charger.last;
-            snprintf(powerSummary,sizeof(powerSummary),
-                "Sample ms=%u flags=%04x phase=%04x source=%04x status=%04x cell=%04x temp=%04x die=%04x amps=%04x input=%04x cfg=%04x,%04x,%04x,%04x,%04x cc=%04x cv=%04x",
-                unsigned(charger.sampleMs),s.details,s.phase,s.source,s.status,s.cell,s.temp,s.die,s.amps,
-                s.usbAmps,s.cfg0,s.cfg2,s.cfg3,s.cfg4,s.cfg5,s.cc,s.cv);
+        const int requestCode=diagnostics.load();
+        if (requestCode>=traceBase) {
+            charging::formatTrace(powerSummary,sizeof(powerSummary),charger,unsigned(requestCode-traceBase));
             diagnostics=2;
-        }
-        if (diagnostics.load()==1) {
+        } else if (requestCode==3) {
+            charging::formatSample(powerSummary,sizeof(powerSummary),"Sample",charger.sampleMs,charger.last);
+            diagnostics=2;
+        } else if (requestCode==1) {
             power.diagnostic(powerSummary,sizeof(powerSummary));
             diagnostics=2;
         }
@@ -228,6 +249,15 @@ struct Contact {
 Contact contacts[knob::count];
 void control(int p,bool pressed,uint32_t now) {
     if (pressed) activity=now;
+    // The local stop key always takes priority, including during pairing.
+    auto chargingNow=chargeState.load();
+    if (p==knob::pos(0,9) && pressed &&
+        (chargingNow==charging::checking || chargingNow==charging::trial ||
+         chargingNow==charging::running || chargeCommand.load()>0)) {
+        chargeButton.edge(true,true,true,now);
+        chargeCommand=-1;
+        return;
+    }
     if (switchOff.load() && wired.load()) {
         auto cs=chargeState.load();
         bool active=cs==charging::trial || cs==charging::running || cs==charging::checking;
@@ -336,7 +366,7 @@ void startKeyboard(void*) {
     USB.productName("Knob USB development keyboard");
     USB.manufacturerName("Local prototype");
     USB.serialNumber("__MAC__");
-    USB.firmwareVersion(0x0218);
+    USB.firmwareVersion(0x0220);
     USB.PID(0x0002);
     service.begin(115200);
     service.enableReboot(true); // standard 1200-baud touch, independent of matrix
@@ -412,8 +442,10 @@ void startKeyboard(void*) {
         scan();
         bool gesture=offPage ? contacts[knob::rightFn].stable :
             armed && keys.layer()==knob::Layer::mouse;
-        if (chargeButton.start(gesture && usb,now))
-            chargeCommand=1;
+        if (chargeButton.start(gesture && usb,now)) {
+            int idle=0;
+            chargeCommand.compare_exchange_strong(idle,1);
+        }
         if (!armed) {
             if (!neutral || !ready || radio_state()==RADIO_PIN) quiet=now;
             else if (now-quiet>=100) armed=true;
@@ -464,9 +496,9 @@ void startKeyboard(void*) {
             char ch=char(service.read());
             if (ch=='?') {
                 length=0;
-                service.printf("KnobUSB 0.2.18 scan=%lu ready=%u armed=%u wired=%u charge=%s why=%d ma=%d left=%d passed=%d pre=%d lights=%s lcd=%u inputs=%u mv=%d soc=%d radio=%d btready=%d reason=%d subs=%u slot=%u switchOff=%d feed=%d\n",
+                service.printf("KnobUSB 0.2.24 scan=%lu ready=%u armed=%u wired=%u charge=%s why=%d ma=%d left=%d passed=%d pre=%d hostLimit=%u lights=%s lcd=%u inputs=%u mv=%d soc=%d radio=%d btready=%d reason=%d subs=%u slot=%u switchOff=%d feed=%d\n",
                   (unsigned long)frames,ready,armed,usb,charging::name(chargeState.load()),
-                  chargeWhy.load(),chargeMa.load(),chargeLeft.load(),int(trialPassed.load()),preflight.load(),lightState.load(),panelReady.load(),inputsReady.load(),
+                  chargeWhy.load(),chargeMa.load(),chargeLeft.load(),int(trialPassed.load()),preflight.load(),hostLimit.load(),lightState.load(),panelReady.load(),inputsReady.load(),
                   cell.load(),soc.load(),radio_state(),radio_ready(),radio_reason(),radio_subscriptions(),radio_slot(),int(offPage),view.feed.model[0]?view.feed.percent:-2);
             } else if (ch=='\n') {
                 line[length]=0;
@@ -475,8 +507,32 @@ void startKeyboard(void*) {
                 if (usb && !strcmp(line,"@CHECKPOWER") && preflight.load()==-1 &&
                     chargeState.load()==charging::off) preflight=-2;
                 if (!strcmp(line,"@STOP")) chargeCommand=-1;
+#ifdef KNOB_SESSION_TOKEN
+                // Personal builds only. No persistent permission or automatic retry.
+                if (usb && !useBle.load() && panelReady.load() && tud_ready() && service) {
+                    bool higher=!strcmp(line,"@PROBE90 " KNOB_SESSION_TOKEN);
+                    if ((higher || !strcmp(line,"@PROBE " KNOB_SESSION_TOKEN)) &&
+                        chargeState.load()==charging::off && preflight.load()==-1) {
+                        hostLimit=higher ? charging::upperLimit : charging::defaultLimit;
+                        hostProbed=true;
+                        hostBeat=now;
+                        preflight=-3;
+                    }
+                    const char *begin=hostLimit.load()==charging::upperLimit ?
+                        "@BEGIN90 " KNOB_SESSION_TOKEN : "@BEGIN " KNOB_SESSION_TOKEN;
+                    if (!strcmp(line,begin) && hostProbed && !hostUsed &&
+                        chargeState.load()==charging::off && preflight.load()==0) {
+                        int idle=0;
+                        hostBeat=now;
+                        if (chargeCommand.compare_exchange_strong(idle,2)) hostUsed=true;
+                    }
+                    if (hostUsed && !strcmp(line,"@PULSE " KNOB_SESSION_TOKEN)) hostBeat=now;
+                }
+#endif
                 if (usb && !strcmp(line,"@SAMPLE") && !diagnostics.load()) diagnostics=3;
                 if (usb && !strcmp(line,"@POWER") && !diagnostics.load()) diagnostics=1;
+                int index=charging::traceIndex(line);
+                if (usb && index>=0 && !diagnostics.load()) diagnostics=traceBase+index;
                 if (view.feed.parse(line)) feedAt=now;
                 if (!strcmp(line,"@TIMING")) {
                     const auto& t=keys.engine.timing();

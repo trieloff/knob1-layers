@@ -7,29 +7,33 @@ import { serve } from '../serve.mjs';
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 
-const appHash = '49aec0cf50839329685da2770979883124f16bef900716626dd292d1c48105e0';
+const appHash = 'd48d1796aa17353df1ea36fdfd2deafb54ea6a624d7ceb9f9ef6851f146a16c5';
 const code = gunzipSync(await readFile('dist/esp32s3.wasm.gz'));
 const header = code.indexOf(Buffer.from('e907024fb05c3740ee00000009000000', 'hex'));
 assert.ok(header >= 0);
-assert.equal(createHash('sha256').update(code.subarray(header, header+703232)).digest('hex'), appHash);
-console.log('Verified embedded 0.2.18 release');
+assert.equal(createHash('sha256').update(code.subarray(header, header+708656)).digest('hex'), appHash);
+console.log('Verified embedded 0.2.24 release');
 const server = process.env.SITE ? null : await serve();
 const site = process.env.SITE || 'http://127.0.0.1:' + server.address().port + '/';
 const browser = await chromium.launch({channel:'chrome', args:['--enable-unsafe-swiftshader','--disable-background-networking']});
 const errors = [];
-await mkdir('screenshots',{recursive:true});
+const shots = process.env.SCREENSHOT_DIR || 'screenshots';
+await mkdir(shots,{recursive:true});
 try {
   const page = await browser.newPage({viewport:{width:1440,height:900}});
   page.setDefaultTimeout(15000);
   page.on('pageerror', e => errors.push(e.message));
-  page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
+  page.on('console', m => {
+    if (m.type() === 'error') errors.push(m.text());
+    if (m.type() === 'warning') console.warn(m.text());
+  });
   const click = (x,y) => page.mouse.click(x,y);
   const wait = (selector, text) => page.waitForFunction(([s,t])=>document.querySelector(s).textContent.includes(t),[selector,text]);
   const layer = name => page.waitForFunction(n => document.querySelector('#model').dataset.layer===n,name);
   const button = name => page.locator('.layers [data-layer='+name+']').click();
   const shot = async name => {
     await page.waitForTimeout(770); // allow the camera and keycap animations to settle
-    await page.screenshot({path:'screenshots/'+name+'.png'});
+    await page.screenshot({path:resolve(shots, name+'.png')});
   };
   const display = async name => {
     const expected = await readFile('public/display-assets/' + name + '.png');
@@ -42,7 +46,7 @@ try {
       const canvas = document.createElement('canvas');
       canvas.width = 100;
       canvas.height = 310;
-      const ctx = canvas.getContext('2d');
+      const ctx = canvas.getContext('2d', {willReadFrequently: true});
       function rgb565(image) {
         ctx.drawImage(image, 0, 0);
         const { data } = ctx.getImageData(0,0,100,310);
@@ -55,11 +59,20 @@ try {
     assert.ok(exact, name + ' LCD frame');
   };
   const hid = async bytes => { await wait('#packet',bytes); console.log(await page.locator('#telemetry').innerText()); };
-  await page.goto(site+'#firmware');
-  await wait('#signal','ESP32-S3 · 0.2.18');
+  await page.goto(site);
+  assert.equal(page.url(), site);
+  assert.match(await page.title(), /Knob\.1 Layers/);
+  console.log(page.url(), await page.title());
+  await wait('#signal','ESP32-S3 · 0.2.24');
+  assert.equal(await page.locator('#firmware').getAttribute('aria-pressed'), 'true');
+  assert.equal(await page.locator('#loading').isVisible(), false);
+  assert.equal(await page.locator('dialog[open]').count(), 0);
   await shot('Running');
   await click(320,465);
   await hid('01 00 00 04');
+  await page.mouse.dblclick(1026,406);
+  await hid('01 02 00 2f');
+  await wait('#signal', '⇧/ · ?');
   await click(242,610);
   await layer('num');
   await click(756,469);
@@ -111,7 +124,7 @@ try {
   assert.match(await page.locator('#preview').getAttribute('src'),/base.png/);
   await page.setViewportSize({width:390,height:844});
   await page.reload();
-  await wait('#signal','ESP32-S3 · 0.2.18');
+  await wait('#signal','ESP32-S3 · 0.2.24');
   await button('emoji');
   await layer('emoji');
   await shot('Running-Mobile');
@@ -131,8 +144,17 @@ try {
     assert.deepEqual(overlaps, [], 'Overlapping controls at '+width+'px');
   }
   if (server) {
-    await page.goto(pathToFileURL(resolve('Knob1-offline.html')).href+'#firmware');
-    await wait('#signal','ESP32-S3 · 0.2.18');
+    // Hold the WASM response until the visitor has selected a layer.
+    const request = new Promise(resolve => page.route('**/esp32s3.wasm.gz*', resolve, {times:1}));
+    await page.goto(site);
+    const download = await request;
+    await wait('#signal', 'Loading ESP32-S3');
+    await button('num');
+    await download.continue();
+    await layer('num');
+    await display('num');
+    await page.goto(pathToFileURL(resolve('Knob1-offline.html')).href);
+    await wait('#signal','ESP32-S3 · 0.2.24');
     await button('num');
     await layer('num');
   }

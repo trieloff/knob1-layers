@@ -14,9 +14,9 @@ Run `npm ci` and `npm run build` in this directory to create the following files
 
 ## Boot the firmware
 
-Choose **[Run firmware](https://trieloff.github.io/knob1-layers/#firmware)**. The browser boots the public 0.2.18 release in a virtual ESP32-S3. Press a key to inspect the last nonzero USB report. Click the LCD to see the live frame or send an example bb context percentage. The layer buttons operate the emulated switches. Stop the worker to return to the instant preview.
+The [viewer](https://trieloff.github.io/knob1-layers/) automatically boots the public 0.2.24 release in a virtual ESP32-S3. Press a key to inspect the last nonzero USB report. Click the LCD to see the live frame or send an example bb context percentage. The layer buttons operate the emulated switches. Stop the worker to return to the instant preview.
 
-The current offline build includes the emulator. The older standalone file on the original 0.2.18 release predates it. See [the emulator guide](emulator/README.md) for what the board models, timings and rebuild instructions.
+The [standalone HTML file](https://github.com/trieloff/knob1-layers/releases/download/v0.2.24/Knob1-offline.html) boots the same binary offline. Open the [lightweight preview](https://trieloff.github.io/knob1-layers/#preview) to skip the emulator download. See [the emulator guide](emulator/README.md) for what the board models, timings and rebuild instructions.
 
 ## Use the model
 
@@ -50,7 +50,7 @@ The lighting illustrates USB-powered layer positions. The base has no backlight.
 | H T N S | 🙏 👀 ✅ 🧵 |
 | ← ↑ ↓ → | 👈 👆 👇 👉 |
 
-Double-click or double-tap Dvorak B immediately left of M, or choose Emoji directly. The instant preview allows up to 360 ms between taps. The emulator gives pointer users 330 ms to repeat a B click while pausing the virtual clock. On the Mac, holding B invokes the palette with Control + Command + Space. The model describes this shortcut without executing it. Emoji artwork follows the browser's system font.
+After a pause or space, double-tap Dvorak B immediately left of M, or choose Emoji directly. The firmware preserves a fast bb inside words such as rabbit. Double-tap / for ?. The instant preview allows up to 360 ms between taps. The emulator gives pointer users 330 ms to repeat a B or / click while pausing the virtual clock. On the Mac, holding B invokes the palette with Control + Command + Space. The model describes this shortcut without executing it. Emoji artwork follows the browser's system font.
 
 ## Sound
 

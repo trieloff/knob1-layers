@@ -7,7 +7,7 @@ using namespace knob;
 struct Mapping { int p; uint8_t input,output,mods; };
 constexpr Mapping marks[]={
     {pos(1,0),53,53,0x12}, {pos(2,1),20,49,4}, {pos(2,2),26,49,6},
-    {pos(2,3),8,29,4}, {pos(3,11),52,52,6}
+    {pos(2,3),8,29,4}, {pos(3,11),52,52,6}, {pos(2,11),47,47,2}
 };
 static std::vector<Report> out;
 static void capture(const Report& r){out.push_back(r);}
@@ -61,12 +61,26 @@ int main() {
         out.clear(); tap(c,m.p,500); tap(c,pos(3,6),530);
         expect(0,m.input); expect(1,0); expect(2,11); expect(3,0);
     }
-    for (int gap:{34,35}) {
+    for (auto m:marks) for (int gap:{34,35}) {
         Controls c(capture,point,route);
         tap(c,pos(3,6),1); out.clear();
-        tap(c,pos(2,3),50); tap(c,pos(2,3),75+gap); c.tick(250);
-        assert(out.size()==(gap==34?2:4));
-        expect(0,gap==34?29:8,gap==34?4:0);
+        tap(c,m.p,50); tap(c,m.p,75+gap); c.tick(250);
+        if (gap==35) {
+            assert(out.size()==4);
+            expect(0,m.input); expect(1,0); expect(2,m.input); expect(3,0);
+        } else {
+            assert(c.engine.timing().shortcuts==1);
+            expect(m.input==53?1:0,m.output,m.mods);
+            assert(out.back()==Report{});
+        }
     }
-    std::puts("PASS: Oryx punctuation, both Shift keys, modifier bypass, timing, correction, held marks, mouse and numpad");
+    {
+        Controls c(capture,point,route);
+        out.clear();
+        // Dvorak / is physical [. Shift must be released before the next key.
+        tap(c,pos(2,11),5); tap(c,pos(2,11),58); tap(c,pos(2,7),100);
+        assert(out.size()==4);
+        expect(0,47,2); expect(1,0); expect(2,24); expect(3,0);
+    }
+    std::puts("PASS: Oryx punctuation, // to ?, both Shift keys, modifier bypass, timing, correction, held marks, mouse and numpad");
 }

@@ -62,13 +62,15 @@ test('macOS Dvorak, original bumps and displaced U and H caps', () => {
 });
 
 test('base-only double taps including unshifted grave', () => {
-  const results = { A: 'ä', O: 'ö', U: 'ü', E: '€', "'": '«', ',': '»', '.': '…', '-': '—', '`': '⸺' };
+  const results = { A: 'ä', O: 'ö', U: 'ü', E: '€', "'": '«', ',': '»', '.': '…', '-': '—', '/': '?', '`': '⸺' };
   for (const [ch, target] of Object.entries(results)) {
     const k = output(ch);
-    assert.ok(describe(k, 'base')[1].includes(target));
-    assert.ok(!describe(k, 'mouse')[1].includes(target));
+    const gesture = ch === '`' ? 'Double-tap grave for ' : 'Double-tap for ';
+    assert.ok(describe(k, 'base')[1].includes(gesture + target));
+    assert.ok(!describe(k, 'mouse')[1].includes('Double-tap'));
   }
   assert.equal(output('`').shift, '~');
+  assert.match(describe(output('/'), 'mouse')[1], /Shift for \?/);
   assert.match(describe(output('`'), 'base')[1], /Double-tap grave for ⸺/);
 });
 test('only pad and Space illuminate on left FP, transport shortcuts remain unlit', () => {
